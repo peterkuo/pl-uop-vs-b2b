@@ -1,32 +1,22 @@
-# pl-uop-vs-b2b
+# PL UoP vs B2B Net Calc
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+A 100% local, offline-capable net income calculator comparing Polish employment contracts (**Umowa o pracę / UoP**) against sole proprietorship (**B2B / JDG**) under 2025–2026 Poland tax and ZUS rules.
+
+## Features
+
+- **Dual Comparison Basis**: Compare equal nominal amounts (UoP gross = B2B net invoice) or **same employer budget** (B2B invoice = UoP total employer cost including 20.48% ZUS + PPK).
+- **All Polish B2B Tax Regimes**: **Ryczałt** (8.5% / 12% / 14% / 15% / 17% with 3-tier Składka Zdrowotna and 50% deduction), **Podatek liniowy 19%** (4.9% health insurance + annual deduction cap), and **Skala podatkowa 12% / 32%** (30,000 zł tax-free allowance + 120,000 zł bracket).
+- **B2B ZUS Tiers & Optional Adjustments**: Duży ZUS, Preferencyjny ZUS (24 mo), Ulga na start (6 mo), voluntary chorobowe (2.45%), UoP KUP (250 / 300 zł), PPK (2% + 1.5%), PIT-0 under 26, 50% creative KUP, and B2B unpaid vacation days.
+- **Exact Integer Grosze Math**: 12-month simulation accurately captures the 30× ZUS contribution cap and second PIT bracket with zero rounding drift.
+- **Privacy & Offline Ready**: Zero external network calls or server uploads; share links encode only anonymous calculator settings in the URL `#fragment`; A4 `@media print` report support; downloadable standalone `offline.html`.
 
 ## Page views
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/pl-uop-vs-b2b/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
-
-## Updates and offline use
-
-Browser tabs check for a new release each time you open or reload the page. An installed app keeps a separate copy. Use **? → Check for updates and install** in the installed app to upgrade it. If you have work in progress, reopen the app after finishing. Both modes can use their last complete copy offline. Clearing site data can remove cached versions.
-
-To keep a version, download its offline HTML before updating. The saved file stays on that version even when connected to the internet. Keep the old file and download a new copy after updating the website.
-
-With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. Download it again for updates.
-
-For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
-
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Only the language preference is saved locally.
-
-## Version history
-
-Open Help (?) and expand **Version history** while online. The three most recent older releases appear first. Choose **Open** to try a fixed version in a separate tab or **Download** to keep its standalone HTML. Each release has separate preferences. Your current tab and installed version stay in place.
-
-On an authorized release, `node tools/publish.mjs` archives the previous published build and keeps the preview number. Verify the previous deployment first. To backfill a reviewed release, run `node tools/history.mjs <full-commit-id>` with its confirmed Git ID on the history of `origin/main`. Check the resulting `history/index.json`, matching HTML, license and isolated storage. Exclude unsafe versions in `tools/blocked-versions.json` and remove their files and index entries.
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/pl-uop-vs-b2b/`. The request uses a fixed title and a random cache buster, excluding URL parameters, fragments, and user inputs.
 
 ## Development
 
-Use Node.js 22.15+ or 24+ and Git. Run from the project root.
+Use Node.js 22.15+ or 24+ and Git. Run from the project root:
 
 ```sh
 node tools/prepare-preview.mjs
@@ -34,9 +24,7 @@ node --test tools/verify.mjs
 node tools/preview.mjs
 ```
 
-Check that origin/main reflects the last push. The first preview uses v001. Changes after a release use its next number. Starting the preview server also prepares the version and offline build. Repeat the preparation command after edits to regenerate the download without advancing the number. An unchanged published checkout keeps its original version.
-
-Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Fill all 18 localized display names in `tools/directory-names.json` before publishing. Both Chinese entries need Chinese text. The initial test skips an entirely blank map. The publisher always checks the names before archiving or pushing and verifies the preview number against the remote. The publisher uses the sibling webapp-kit and webApps checkouts and authenticated GitHub CLI to verify the public deployment and update the shared directory. Retry the same command after fixing a failed sync. Check the live UI separately.
+Open [the preview](http://127.0.0.1:4173/).
 
 ## Author and license
 

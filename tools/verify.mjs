@@ -9,6 +9,7 @@ import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const calc = createRequire(import.meta.url)('../calc.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -19,17 +20,17 @@ test('manual update instructions require a visible update control', () => {
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('18 languages, complete labels and primary language fallback', () => {
-  assert.equal(Object.keys(messages).length,18);
+test('(A) PL region-locked UI supports en and pl with safe fallback', () => {
+  assert.deepEqual(Object.keys(messages).sort(), ['en', 'pl']);
   for (const [lang, t] of Object.entries(messages)) {
-    assert.equal(detectLanguage([lang]),lang);
-    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+    assert.equal(detectLanguage([lang]), lang);
+    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(), lang + ' ' + field);
+    for (const [, field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field], lang + ' missing ' + field);
   }
-  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
-  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
-  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
-  assert.equal(detectLanguage([], 'fr-CA'),'fr');
+  assert.equal(detectLanguage(['pl-PL', 'en-US']), 'pl');
+  assert.equal(detectLanguage(['de-DE', 'pl-PL']), 'en');
+  assert.equal(detectLanguage(['zh-TW']), 'en');
+  assert.equal(detectLanguage([], 'pl'), 'pl');
 });
 
 test('one portable file with same version and full license', () => {
@@ -107,9 +108,9 @@ test('Help distinguishes browser and installed updates from fixed offline files'
     assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
     assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
   }
-  assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
+  assert.equal(messages.pl.checkUpdate, 'Sprawdź i zainstaluj aktualizacje');
   assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
-  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
+  assert.match(messages.pl.fixedVersion, /nigdy nie aktualizuje się sam/);
 });
 
 test('a download keeps the blank HTML for the displayed release', async () => {
@@ -202,11 +203,11 @@ test('reserve extra space below the top inset', () => {
 
 test('localized public directory names', t => {
   const names = JSON.parse(read('tools/directory-names.json'));
-  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
+  assert.equal(Object.keys(names).length, 18);
   if (Object.values(names).every(name => name === '')) {
     return t.skip('Starter only. Fill all 18 names in tools/directory-names.json before publishing.');
   }
-  validateDirectoryNames(names);
+  validateDirectoryNames(names, 'pl-uop-vs-b2b');
 });
 
 test('browser launches advance independently from installed windows, including offline retries',async()=>{
@@ -369,4 +370,90 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     const wired = new RegExp(`(['"\`#])${escaped}\\b`).test(scripts);
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
   }
+});
+
+test('R130 LAW_META, data-region="PL", R127 #language placement and R053 share placement', () => {
+  assert.equal(calc.LAW_META.region, 'PL');
+  assert.ok(calc.LAW_META.taxYear && calc.LAW_META.effectiveFrom && calc.LAW_META.reviewDue);
+  assert.ok(calc.LAW_META.authority && /^https:\/\//.test(calc.LAW_META.officialUrl));
+  assert.equal(calc.isLawReviewDue(Date.UTC(2026, 11, 27)), false);
+  assert.equal(calc.isLawReviewDue(Date.UTC(2027, 0, 1)), false);
+  assert.equal(calc.isLawReviewDue(Date.UTC(2027, 0, 2)), true);
+
+  const html = read('index.html');
+  assert.match(html, /data-region="PL"/);
+  assert.match(html, /<dialog\b[^>]*aria-labelledby="guide"[\s\S]*?id="language"[\s\S]*?<\/dialog>/);
+  assert.doesNotMatch(html, /<header\b[\s\S]*?id="language"[\s\S]*?<\/header>/);
+  assert.doesNotMatch(html.replace(/<dialog\b[\s\S]*?<\/dialog>/, ''), /id="language"/);
+  assert.match(html.replace(/<dialog\b[\s\S]*?<\/dialog>/, ''), /id="shareBtn"[^>]*data-role="share"/);
+  assert.match(html, /id="lawWarning"/);
+  for (const lang of ['en', 'pl']) {
+    const disc = messages[lang].disclaimer.toLowerCase();
+    assert.ok(disc.includes('2025') && disc.includes('ministerstwo finansów'), lang + ' disclaimer missing authority/year');
+  }
+});
+
+test('calc.js integer grosze conservation and Polish 2025-2026 statutory boundaries', () => {
+  // Integer grosze conservation invariant across tax years, amounts, and regimes
+  for (const year of [2025, 2026]) {
+    for (const grossPln of [0, 4806, 10000, 15000, 25000, 35000]) {
+      for (const b2bForm of ['ryczalt', 'liniowy', 'skala']) {
+        for (const compareMode of ['sameAmount', 'employerCost']) {
+          const res = calc.computeComparison({
+            taxYear: year,
+            compareMode,
+            monthlyGrossGr: grossPln * 100,
+            b2bForm,
+            ryczaltRate: 12,
+            b2bZusTier: 'duzy',
+            b2bChorobowe: true,
+            uopPpk: grossPln === 15000,
+            uopPit0: grossPln === 10000,
+            uopKup50Pct: grossPln === 25000 ? 50 : 0,
+            b2bCostsGr: grossPln === 20000 ? 100000 : 0
+          });
+          assert.equal(
+            res.uop.annualNet + res.uop.annualEmpZus + res.uop.annualHealth + res.uop.annualPit + res.uop.annualPpkEmp,
+            res.uop.annualGross,
+            `UoP conservation failed (${year}, ${grossPln})`
+          );
+          assert.equal(
+            res.b2b.annualNet + res.b2b.annualCosts + res.b2b.annualZusTotal + res.b2b.annualHealth + res.b2b.annualPit,
+            res.b2b.annualRevenue,
+            `B2B conservation failed (${year}, ${grossPln}, ${b2bForm})`
+          );
+        }
+      }
+    }
+  }
+
+  // Verify 2026 Ryczałt health tiers & Duży ZUS exact amounts
+  const r2026Low = calc.computeB2bForForm('ryczalt', 12, 400000, calc.normalizeState({ taxYear: 2026, b2bZusTier: 'duzy' }), calc.YEAR_PARAMS[2026]);
+  assert.equal(r2026Low.annualZusTotal, 192676 * 12);
+  assert.equal(r2026Low.annualHealth, 49835 * 12);
+
+  const r2026Mid = calc.computeB2bForForm('ryczalt', 12, 1500000, calc.normalizeState({ taxYear: 2026, b2bZusTier: 'duzy' }), calc.YEAR_PARAMS[2026]);
+  assert.equal(r2026Mid.annualHealth, 83058 * 12);
+
+  const r2026High = calc.computeB2bForForm('ryczalt', 12, 3000000, calc.normalizeState({ taxYear: 2026, b2bZusTier: 'duzy' }), calc.YEAR_PARAMS[2026]);
+  assert.equal(r2026High.annualHealth, 149504 * 12);
+
+  // Verify 30x ZUS cap triggers at 30,000 PLN/mo in 2026 (282,600 PLN / 30,000 PLN -> month 10)
+  const capRes = calc.computeComparison({ taxYear: 2026, monthlyGrossGr: 3000000 });
+  assert.equal(capRes.uop.zusCapMonth, 10);
+  assert.equal(capRes.uop.pit32Crossed, true);
+
+  // Verify share hash round-trip
+  const orig = calc.normalizeState({
+    taxYear: 2025,
+    compareMode: 'employerCost',
+    monthlyGrossGr: 1850000,
+    b2bForm: 'liniowy',
+    b2bZusTier: 'preferencyjny',
+    b2bCostsGr: 120000,
+    uopPpk: true,
+    b2bVacationDays: 20
+  });
+  const round = calc.decodeShareHash(calc.encodeShareHash(orig));
+  assert.deepEqual(round, orig);
 });

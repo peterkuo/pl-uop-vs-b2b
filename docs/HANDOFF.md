@@ -2,40 +2,60 @@
 
 ## 施工前查核與適用條件
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+- **建置日期**：2026-12-27（第三期全自動批次產線首建 `v001 · Beta`）
+- **地區分類**：**(A) 類硬法規／硬格式地區限定** · ISO 3166-1 alpha-2：`data-region="PL"`（Poland）
+- **語系政策**：依 `webapp-kit/languages.md` `(A)` 類 Beta 期豁免採雙語 `[en, pl]`，首選不支援自動回退 `en`；`#language` 收進「？」頂端（R127），`tools/directory-names.json` 已填齊全部 18 語系顯示名稱。轉正式版前須補齊 18 語系 UI 與 `PERSONA-QA`。
+- **法規元資料**：`calc.js` 匯出 `LAW_META = { region: 'PL', taxYear: '2025-2026', effectiveFrom: '2026-01-01', reviewDue: '2027-01-01', authority: 'Ministerstwo Finansów, ZUS, GUS (Polska)', officialUrl: 'https://www.podatki.gov.pl/' }`。過 `reviewDue` 顯示低調黃色警示條 `#lawWarning`，維持開放試算。
+- **導流與分享（R110 / R053）**：`#moreApps` 僅置於「？」底部；`#shareBtn[data-role="share"]` 置於主結果區並以 `#fragment` 編碼匿名試算參數（零個資）。
 
-## 預覽編號
+## 預覽與發布狀態
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+- **目前版號**：`v001`（畫面顯示 `v001 · Beta by TaiOne`，`version.js` 為 `const RELEASE = 'v001';`）
+- **歷史版本**：首發 `v001 · Beta`，`history/index.json` 為 `[]`，`tools/blocked-versions.json` 為 `[]`。
+- **GitHub 發布狀態**：**待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 directory-queue**（開發對話已依 R162/R181 完成本機乾淨提交與 Local 清單登記，未執行 `gh repo create` 或 `git push`）。
 
-## 歷史版本
+## 評審團 2.1 驗收結果（2026-12-27）
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
+- **第 1 輪**：85 / 100（發現手機 `390×844` 表格截字、`#mobileStickyBar` 重複戰報、同屏 `0.01 zł` 口徑差、列印 `[hidden]` 覆蓋與桌機右欄內捲）。
+- **第 2 輪最終評分**：**94 / 100**（**0 P0 / 0 P1 / 0 P2**，底線燈號 R105 / R110 / R099 / R053 / R127 / R130 / R170 / R203 全數 **Pass**）。
 
-## 正式站瀏覽統計
+## 已測項目與結果
 
-- 使用 taione 的 GoatCounter，限定正式站 /pl-uop-vs-b2b/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
+- `node tools/prepare-preview.mjs`：PASS（產出 `v001` 與同步 `offline.html`）
+- `node --test tools/verify.mjs`：21/21 PASS（含 `[en, pl]` 回退、`LAW_META`、`Date.UTC` 跨年度測試、整數 grosze 守恆、2025/2026 邊界、share hash round-trip、18 語 `directory-names.json`、`offline.html` 白名單、SW 隔離）
+- `node ../webapp-kit/tools/stability-lint.mjs . --strict`：PASS（**0 error(s), 0 warn(s)**）
+- `node ../webapp-kit/tools/stability-smoke.mjs pl-uop-vs-b2b`：PASS（**8/8 gates, 0 warn(s)**）
+- 無頭 Edge CDP 實測：
+  - `1280×800` 桌機：`<header>` 44px、`shRatio` 1.05、右欄 `rightColScrollOverflow: false`、兩表格 `overflow: false`
+  - `390×844` 手機：`Parameters` 分頁 `shRatio` 1.24、`Comparison` 分頁 `shRatio` 1.46、`<header>` 44px、`scrollWidth === 390`、兩表格 `overflow: false`
 
-## 共用測試清單
+## 18 語系一句話自然簡介草稿（R040，供 `webApps` 公開清單收錄）
 
-依 webapp-kit 的 publishing.md 把 pl-uop-vs-b2b 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
+- **en**: Compare Polish UoP employment vs B2B sole-trader net take-home pay with 2025–2026 ZUS and tax regimes (Poland).
+- **zh-TW**: 比較波蘭受僱契約 UoP 與自僱 B2B（Ryczałt／線性稅／累進稅）2025–2026 ZUS 與實領淨額（適用波蘭）。
+- **zh-CN**: 比较波兰受雇合同 UoP 与自雇 B2B（包税／线性税／累进税）2025–2026 ZUS 与实领净额（适用波兰）。
+- **ja**: ポーランドの雇用契約（UoP）と個人事業（B2B）の 2025–2026 年 ZUS・税金・手取り額を比較（ポーランド向け）。
+- **ko**: 폴란드 근로계약(UoP)과 개인사업자(B2B)의 2025–2026 ZUS·세금 및 실수령액을 비교합니다(폴란드 전용).
+- **es**: Compara el sueldo neto en Polonia entre contrato UoP y autónomo B2B con ZUS e impuestos 2025–2026 (Polonia).
+- **pt**: Compare o salário líquido na Polônia entre contrato UoP e autônomo B2B com ZUS e impostos 2025–2026 (Polônia).
+- **fr**: Comparez le salaire net en Pologne entre contrat UoP et indépendant B2B avec ZUS et impôts 2025–2026 (Pologne).
+- **de**: Vergleichen Sie polnisches Nettoeinkommen zwischen UoP-Arbeitsvertrag und B2B-Gewerbe mit ZUS 2025–2026 (Polen).
+- **it**: Confronta il netto in Polonia tra contratto UoP e partita IVA B2B con ZUS e imposte 2025–2026 (Polonia).
+- **ru**: Сравните чистый доход в Польше по трудовому договору UoP и B2B (JDG) с учётом ZUS и налогов 2025–2026 (Польша).
+- **tr**: Polonya’da UoP iş sözleşmesi ile B2B şahıs şirketi net gelirini 2025–2026 ZUS ve vergilerine göre karşılaştırın (Polonya).
+- **ar**: قارن صافي الدخل في بولندا بين عقد العمل UoP والعمل الحر B2B مع اشتراكات ZUS والضرائب 2025–2026 (بولندا).
+- **hi**: पोलैंड में 2025–2026 ZUS और कर नियमों के साथ UoP रोजगार बनाम B2B स्व-रोजगार शुद्ध आय की तुलना करें (पोलैंड)।
+- **bn**: পোল্যান্ডে ২০২৫–২০২৬ ZUS ও কর নিয়ম অনুযায়ী UoP চাকরি বনাম B2B নিট আয় তুলনা করুন (পোল্যান্ড)।
+- **id**: Bandingkan gaji bersih di Polandia antara kontrak UoP dan B2B dengan aturan ZUS serta pajak 2025–2026 (Polandia).
+- **vi**: So sánh thu nhập ròng tại Ba Lan giữa hợp đồng UoP và hộ kinh doanh B2B theo ZUS và thuế 2025–2026 (Ba Lan).
+- **th**: เปรียบเทียบรายได้สุทธิในโปแลนด์ระหว่างสัญญาจ้าง UoP กับอาชีพอิสระ B2B ตามเกณฑ์ ZUS และภาษีปี 2025–2026 (โปแลนด์)
 
-## GitHub 公開目錄與頂端驗收
+## 本機開發指令
 
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+```powershell
+node tools/prepare-preview.mjs
+node --test tools/verify.mjs
+node ../webapp-kit/tools/stability-lint.mjs . --strict
+node ../webapp-kit/tools/stability-smoke.mjs pl-uop-vs-b2b
+node tools/preview.mjs
+```

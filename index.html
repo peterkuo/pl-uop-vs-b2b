@@ -1,21 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="PL">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="pl-uop-vs-b2b — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#f6f4ef">
+  <meta name="description" content="Compare Poland employment contract (UoP) vs B2B sole proprietorship (Ryczałt, Liniowy 19%, Skala 12%/32%) net income with 2025–2026 ZUS and Składka Zdrowotna. 100% local and offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="pl-uop-vs-b2b">
-  <meta property="og:description" content="pl-uop-vs-b2b — a simple offline counter for phones, tablets and desktops.">
-  <title>pl-uop-vs-b2b</title>
+  <meta property="og:title" content="PL UoP vs B2B Net Calc (Poland)">
+  <meta property="og:description" content="Compare Polish UoP vs B2B net pay across Ryczałt, Liniowy 19% and Skala 12%/32% with 2025–2026 ZUS and health insurance rules.">
+  <title>PL UoP vs B2B Net Calc</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./locales.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -24,29 +25,278 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">pl-uop-vs-b2b</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main class="shell">
+    <header class="app-header">
+      <div class="brand">
+        <strong data-text="appTitle">PL UoP vs B2B</strong>
+        <span class="region-pill" dir="ltr">PL</span>
+        <small class="meta-ver" dir="ltr"><span id="version"></span> · Beta <span class="byline">by TaiOne</span></small>
+      </div>
+      <button id="help" type="button" class="icon-btn" aria-label="Help &amp; Settings" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawWarning" class="law-warning" role="status" hidden>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3zm0 6v5m0 3.5v.5"/></svg>
+      <span data-text="lawWarning">Tax year parameters may be outdated. Verify current rates on official Ministry of Finance / ZUS announcements — calculator remains open for reference.</span>
+    </div>
+
+    <div id="mobileStickyBar" class="mobile-sticky-bar" aria-live="polite">
+      <div class="sticky-verdict">
+        <strong id="mobileVerdict" class="tabular"></strong>
+        <span id="mobileSub" class="tabular"></span>
+      </div>
+      <button id="mobileJumpResults" type="button" class="btn-chip" data-text="viewBreakdownBtn">Details</button>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button id="tabInputs" type="button" role="tab" aria-selected="true" aria-controls="panelInputs" data-text="tabInputs">Parameters</button>
+      <button id="tabResults" type="button" role="tab" aria-selected="false" aria-controls="panelResults" data-text="tabResults">Comparison</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelInputs" class="panel left-col is-active" aria-labelledby="tabInputs">
+        <div class="card">
+          <div class="card-head-row">
+            <span class="region-note" data-text="regionTag">Poland · Tax &amp; ZUS 2025–2026</span>
+            <div class="head-mini-actions">
+              <button id="loadSampleBtn" type="button" class="btn-ghost-sm" data-text="loadSampleBtn">Sample 15k</button>
+              <button id="resetBtn" type="button" class="btn-ghost-sm danger" data-text="resetBtn">Reset</button>
+            </div>
+          </div>
+
+          <div class="seg-control" role="group" aria-labelledby="modeGroupLabel">
+            <span id="modeGroupLabel" class="sr-only" data-text="modeLabel">Comparison basis</span>
+            <button id="modeSameBtn" type="button" class="seg-btn is-selected" data-text="modeSameAmount">Same gross / invoice</button>
+            <button id="modeEmployerBtn" type="button" class="seg-btn" data-text="modeEmployerCost">Same employer cost</button>
+          </div>
+
+          <div class="field-group">
+            <label class="field" for="amountInput">
+              <span id="amountLabel" data-text="amountLabelSame">Monthly amount (UoP gross = B2B net invoice)</span>
+              <span class="input-box">
+                <input id="amountInput" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="15000">
+                <span class="unit-suffix" dir="ltr">zł</span>
+              </span>
+            </label>
+            <div class="preset-row" role="group" aria-labelledby="presetGroupLabel">
+              <span id="presetGroupLabel" class="sr-only" data-text="presetLabel">Quick amounts</span>
+              <button type="button" class="preset-btn tabular" data-preset="10000">10 000</button>
+              <button type="button" class="preset-btn tabular" data-preset="15000">15 000</button>
+              <button type="button" class="preset-btn tabular" data-preset="20000">20 000</button>
+              <button type="button" class="preset-btn tabular" data-preset="30000">30 000</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <label class="field" for="taxYearSelect">
+              <span data-text="taxYearLabel">Tax year</span>
+              <select id="taxYearSelect">
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+              </select>
+            </label>
+            <label class="field" for="uopKupSelect">
+              <span data-text="uopKupLabel">UoP KUP (tax cost)</span>
+              <select id="uopKupSelect">
+                <option value="250" data-text="kup250">250 zł / mo (local)</option>
+                <option value="300" data-text="kup300">300 zł / mo (commuter)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label class="field" for="b2bFormSelect">
+              <span data-text="b2bFormLabel">B2B tax regime</span>
+              <select id="b2bFormSelect">
+                <option value="ryczalt" data-text="formRyczalt">Ryczałt (lump-sum)</option>
+                <option value="liniowy" data-text="formLiniowy">Podatek liniowy (19%)</option>
+                <option value="skala" data-text="formSkala">Skala (12% / 32%)</option>
+              </select>
+            </label>
+            <label class="field" for="ryczaltRateSelect" id="ryczaltRateWrap">
+              <span data-text="ryczaltRateLabel">Ryczałt rate</span>
+              <select id="ryczaltRateSelect">
+                <option value="8.5">8.5%</option>
+                <option value="12">12% (IT)</option>
+                <option value="14">14%</option>
+                <option value="15">15%</option>
+                <option value="17">17%</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label class="field" for="b2bZusSelect">
+              <span data-text="b2bZusLabel">B2B ZUS tier</span>
+              <select id="b2bZusSelect">
+                <option value="duzy" data-text="zusDuzy">Duży ZUS (full)</option>
+                <option value="preferencyjny" data-text="zusPref">Preferencyjny (24 mo)</option>
+                <option value="ulga" data-text="zusUlga">Ulga na start (6 mo)</option>
+              </select>
+            </label>
+            <label class="field" for="b2bCostsInput">
+              <span data-text="b2bCostsLabel">Monthly B2B costs (net PLN)</span>
+              <span class="input-box">
+                <input id="b2bCostsInput" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="0">
+                <span class="unit-suffix" dir="ltr">zł</span>
+              </span>
+            </label>
+          </div>
+
+          <details id="exceptionsDetails" class="exceptions-sec">
+            <summary data-text="exceptionsTitle">Exceptions &amp; adjustments (optional)</summary>
+            <div class="exceptions-body">
+              <label class="check-row" for="b2bChoroboweCheck">
+                <input id="b2bChoroboweCheck" type="checkbox" checked>
+                <span data-text="b2bChoroboweLabel">Voluntary sickness ZUS (chorobowe 2.45%)</span>
+              </label>
+              <label class="check-row" for="uopPpkCheck">
+                <input id="uopPpkCheck" type="checkbox">
+                <span data-text="uopPpkLabel">UoP PPK (2% employee + 1.5% employer)</span>
+              </label>
+              <label class="check-row" for="uopPit0Check">
+                <input id="uopPit0Check" type="checkbox">
+                <span data-text="uopPit0Label">UoP PIT-0 under 26 (up to 85,528 zł / yr)</span>
+              </label>
+              <div class="grid-2 compact-row">
+                <label class="field" for="uopKup50Select">
+                  <span data-text="uopKup50Label">UoP 50% IP KUP share</span>
+                  <select id="uopKup50Select">
+                    <option value="0">0%</option>
+                    <option value="50">50%</option>
+                    <option value="70">70%</option>
+                    <option value="80">80%</option>
+                  </select>
+                </label>
+                <label class="field" for="b2bVacationInput">
+                  <span data-text="b2bVacationLabel">Unpaid B2B days off / yr</span>
+                  <span class="input-box">
+                    <input id="b2bVacationInput" type="number" min="0" max="40" step="1" size="1" dir="ltr" value="0">
+                    <span class="unit-suffix" data-text="daysUnit">days</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="panelResults" class="panel right-col" aria-labelledby="tabResults">
+        <article id="reportSheet" class="card report-card" aria-label="Comparison report">
+          <div class="print-only-head">
+            <strong data-text="appTitle">PL UoP vs B2B</strong>
+            <span data-text="printSubtitle">Poland Statutory Comparison Report (UoP vs B2B) · Local Simulation</span>
+            <small><span data-text="printDateLabel">Generated</span>: <span id="printDate" dir="ltr"></span></small>
+          </div>
+
+          <div class="verdict-banner" id="verdictBanner">
+            <div class="verdict-copy">
+              <h1 id="verdictHeadline" class="verdict-title tabular"></h1>
+              <p id="verdictSubline" class="verdict-sub tabular"></p>
+            </div>
+            <div class="verdict-actions no-print">
+              <button id="shareBtn" type="button" class="btn-primary" data-role="share">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>
+                <span data-text="share">Share result</span>
+              </button>
+              <button id="printBtn" type="button" class="btn-secondary">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v7H6z"/></svg>
+                <span data-text="printBtn">Print / A4 PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="summary-pair">
+            <div class="summary-box is-uop">
+              <div class="sum-head">
+                <strong data-text="uopCardTitle">UoP (Employment)</strong>
+                <span id="uopBurdenBadge" class="badge tabular"></span>
+              </div>
+              <div class="sum-main tabular" id="uopMonthlyNet"></div>
+              <div class="sum-meta tabular">
+                <span data-text="annualNetLabel">Net / year</span>: <strong id="uopAnnualNet"></strong>
+              </div>
+              <div class="sum-meta tabular">
+                <span data-text="employerCostLabel">Employer cost</span>: <span id="uopEmployerCost"></span>
+              </div>
+            </div>
+
+            <div class="summary-box is-b2b">
+              <div class="sum-head">
+                <strong id="b2bCardTitle">B2B (Sole trader)</strong>
+                <span id="b2bBurdenBadge" class="badge tabular"></span>
+              </div>
+              <div class="sum-main tabular" id="b2bMonthlyNet"></div>
+              <div class="sum-meta tabular">
+                <span data-text="annualNetLabel">Net / year</span>: <strong id="b2bAnnualNet"></strong>
+              </div>
+              <div class="sum-meta tabular">
+                <span data-text="b2bInvoiceLabel">B2B invoice</span>: <span id="b2bInvoiceDisplay"></span>
+              </div>
+            </div>
+          </div>
+
+          <div id="flagsRow" class="flags-row" hidden></div>
+
+          <div class="table-section">
+            <h2 class="sec-heading" data-text="breakdownTitle">Monthly &amp; Annual Breakdown</h2>
+            <div class="table-wrap">
+              <table class="data-table tabular">
+                <thead>
+                  <tr>
+                    <th data-text="colItem">Component</th>
+                    <th class="num" data-text="colUopMo">UoP / mo</th>
+                    <th class="num" data-text="colB2bMo">B2B / mo</th>
+                    <th class="num" data-text="colDiffYr">Diff / yr</th>
+                  </tr>
+                </thead>
+                <tbody id="breakdownBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="table-section">
+            <h2 class="sec-heading" data-text="matrixTitle">All B2B Regimes at This Income</h2>
+            <div class="table-wrap">
+              <table class="data-table tabular">
+                <thead>
+                  <tr>
+                    <th data-text="colRegime">Regime</th>
+                    <th class="num" data-text="colNetMo">Net / mo</th>
+                    <th class="num col-hide-sm" data-text="colNetYr">Net / yr</th>
+                    <th class="num" data-text="colVsUop">vs UoP / mo</th>
+                    <th class="num" data-text="colBurden">Wedge</th>
+                  </tr>
+                </thead>
+                <tbody id="matrixBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <p class="disclaimer" data-text="disclaimer"></p>
+        </article>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+
     <div class="lang-row">
       <label for="language" data-text="language">Language</label>
       <select id="language" aria-label="Language"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <div class="guide-body">
+      <h3 data-text="guideTitle">About PL UoP vs B2B Calculator</h3>
+      <p data-text="guideText1"></p>
+      <p data-text="guideText2"></p>
+      <p class="disclaimer" data-text="disclaimer"></p>
+    </div>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -68,6 +318,7 @@
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
@@ -77,6 +328,10 @@
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
+  </div>
 </body>
 </html>

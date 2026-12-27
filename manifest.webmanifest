@@ -1,12 +1,12 @@
 {
-  "name": "pl-uop-vs-b2b",
-  "short_name": "pl-uop-vs-b2b",
+  "name": "PL UoP vs B2B Net Calc",
+  "short_name": "PL UoP vs B2B",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ec",
-  "theme_color": "#f5f3ec",
+  "background_color": "#f6f4ef",
+  "theme_color": "#f6f4ef",
   "icons": [
     {
       "src": "./icons/app-192.png",
