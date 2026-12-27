@@ -59,3 +59,11 @@ node ../webapp-kit/tools/stability-lint.mjs . --strict
 node ../webapp-kit/tools/stability-smoke.mjs pl-uop-vs-b2b
 node tools/preview.mjs
 ```
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T16:18:19.334Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/pl-uop-vs-b2b（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/pl-uop-vs-b2b/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs pl-uop-vs-b2b --sync --queue` 投遞至 `webApps` 待合批收錄。
