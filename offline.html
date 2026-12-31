@@ -1212,6 +1212,7 @@ dialog footer {
     <p data-text="fixedVersion"></p>
 
     <footer>
+      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
@@ -1246,7 +1247,7 @@ SOFTWARE.</pre></details>
     <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
   </div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1889,7 +1890,8 @@ const messages = {
     checking: 'Checking…',
     latest: 'Already up to date.',
     updated: 'Update saved. It will apply next time you open the app.',
-    updateFailed: 'Update failed. Try again when online.'
+    updateFailed: 'Update failed. Try again when online.',
+    shareApp: "Share this app"
   },
   pl: {
     name: 'Polski',
@@ -2009,7 +2011,8 @@ const messages = {
     checking: 'Sprawdzanie…',
     latest: 'Masz już najnowszą wersję.',
     updated: 'Zapisano aktualizację. Zastosuje się przy kolejnym otwarciu.',
-    updateFailed: 'Nie udało się zaktualizować. Spróbuj ponownie online.'
+    updateFailed: 'Nie udało się zaktualizować. Spróbuj ponownie online.',
+    shareApp: "Udostępnij tę aplikację"
   }
 };
 
@@ -2499,6 +2502,20 @@ if (typeof module === 'object' && module.exports) {
 
   syncControlsFromState(true);
   translate();
+})();
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+  });
 })();
 </script>
 </body>
