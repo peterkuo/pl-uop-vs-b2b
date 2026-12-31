@@ -1,0 +1,2523 @@
+<!doctype html>
+<html lang="en" data-region="PL">
+<head>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f6f4ef">
+  <meta name="description" content="Compare Poland employment contract (UoP) vs B2B sole proprietorship (Ryczałt, Liniowy 19%, Skala 12%/32%) net income with 2025–2026 ZUS and Składka Zdrowotna. 100% local and offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PL UoP vs B2B Net Calc (Poland)">
+  <meta property="og:description" content="Compare Polish UoP vs B2B net pay across Ryczałt, Liniowy 19% and Skala 12%/32% with 2025–2026 ZUS and health insurance rules.">
+  <title>PL UoP vs B2B Net Calc</title>
+  <style>
+:root {
+  --bg: #f6f4ef;
+  --surface: #fcfaf6;
+  --card: #ffffff;
+  --ink: #1e2321;
+  --soft: #5c635f;
+  --accent: #1b4d3e;
+  --accent-soft: #e6f0ec;
+  --uop: #7c4a2d;
+  --uop-soft: #f7efe9;
+  --b2b: #1b4d3e;
+  --b2b-soft: #e7f2ed;
+  --warn-bg: #fef7e0;
+  --warn-border: #d9a426;
+  --warn-ink: #6e4e00;
+  --danger: #9e2f25;
+  --line: #ddd8ce;
+  --line-strong: #c7c0b4;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 24px;
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(12px, 2svh, 22px); }
+}
+@media (max-width: 600px) {
+  :root { --top-gap: 10px; }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 16px; }
+}
+
+* { box-sizing: border-box; }
+
+@media screen {
+  [hidden] { display: none !important; }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+html {
+  background: var(--bg);
+  scroll-padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(20px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+button, select, #offline {
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.shell {
+  width: min(100%, 74rem);
+  min-width: 0;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Header: single-row <= 56px on mobile */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+.brand {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: nowrap;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+.brand strong {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.region-pill {
+  flex: 0 0 auto;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid #c5dcd4;
+}
+.meta-ver {
+  flex: 0 0 auto;
+  font-size: 0.8rem;
+  color: var(--soft);
+  white-space: nowrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.byline { opacity: 0.88; }
+
+.icon-btn {
+  flex: 0 0 auto;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+.icon-btn:active { filter: brightness(0.95); }
+
+.ico {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: 0 0 auto;
+}
+
+/* Cross-year warning bar */
+.law-warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn-ink);
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+
+/* Mobile compact verdict strip + tabs */
+.mobile-sticky-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+.sticky-verdict {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sticky-verdict strong {
+  font-size: 0.96rem;
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sticky-verdict span {
+  font-size: 0.78rem;
+  color: var(--soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.btn-chip {
+  flex: 0 0 auto;
+  min-height: var(--tap-min);
+  min-width: 72px;
+  padding: 6px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  background: #e9e5dc;
+  border-radius: var(--radius);
+}
+.tabs button {
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--soft);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px 10px;
+}
+.tabs button[aria-selected="true"] {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 3px #0001;
+}
+
+/* Workspace layout */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.panel {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.panel.is-active {
+  display: flex;
+}
+
+@media (min-width: 960px) {
+  .mobile-sticky-bar, .tabs {
+    display: none;
+  }
+  .workspace {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: 16px;
+  }
+  .panel {
+    display: flex;
+  }
+  .right-col {
+    position: sticky;
+    top: 14px;
+    max-height: calc(100dvh - 28px);
+    overflow-y: auto;
+  }
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-width: 0;
+}
+
+.card-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.region-note {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--soft);
+}
+.head-mini-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.btn-ghost-sm {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-ghost-sm.danger {
+  color: var(--danger);
+}
+.btn-ghost-sm:active { filter: brightness(0.95); }
+
+.seg-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background: #ebe7de;
+  border-radius: 10px;
+}
+.seg-btn {
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--soft);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 8px;
+  line-height: 1.25;
+}
+.seg-btn.is-selected {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 2px #0001;
+}
+
+.field-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+@media (min-width: 520px) {
+  .grid-2 {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .grid-2:has(> #ryczaltRateWrap[hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
+}
+.field > span:first-child {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--soft);
+}
+.field select,
+.input-box {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap-min);
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.field select {
+  padding: 6px 10px;
+  font-size: 0.92rem;
+}
+.input-box {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  gap: 6px;
+}
+.input-box input {
+  width: 0;
+  flex: 1 1 0%;
+  min-width: 0;
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+.input-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.unit-suffix {
+  flex: 0 0 auto;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.preset-btn {
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px;
+}
+.preset-btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Exceptions collapsed by default (R132) */
+.exceptions-sec {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.exceptions-sec summary {
+  min-height: var(--tap-min);
+  display: flex;
+  align-items: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  list-style: none;
+}
+.exceptions-sec summary::before {
+  content: "+";
+  display: inline-block;
+  width: 18px;
+  font-weight: 700;
+}
+.exceptions-sec[open] summary::before {
+  content: "−";
+}
+.exceptions-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 6px;
+}
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap-min);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.check-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+.compact-row { margin-top: 2px; }
+
+/* Right column: Verdict & Report */
+.report-card {
+  gap: 9px;
+  padding: 12px 14px;
+}
+.print-only-head {
+  display: none;
+}
+.verdict-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid #c4dcd3;
+}
+.verdict-banner.is-uop-win {
+  background: var(--uop-soft);
+  border-color: #dec8ba;
+}
+.verdict-copy {
+  min-width: 0;
+  flex: 1 1 14rem;
+}
+.verdict-title {
+  margin: 0;
+  font-size: 1.22rem;
+  line-height: 1.25;
+  color: var(--accent);
+}
+.verdict-banner.is-uop-win .verdict-title {
+  color: var(--uop);
+}
+.verdict-sub {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+  color: var(--soft);
+}
+.verdict-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-primary, .btn-secondary {
+  min-height: var(--tap-min);
+  padding: 8px 14px;
+  border-radius: 9px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-secondary {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.btn-primary:active, .btn-secondary:active { filter: brightness(0.95); }
+
+.summary-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+@media (min-width: 520px) {
+  .summary-pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.summary-box {
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.summary-box.is-uop { border-top: 3px solid var(--uop); }
+.summary-box.is-b2b { border-top: 3px solid var(--b2b); }
+.sum-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+.badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #ece8df;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.sum-main {
+  font-size: 1.28rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.sum-meta {
+  font-size: 0.81rem;
+  color: var(--soft);
+}
+
+.flags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.flag-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #f1eee7;
+  color: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.table-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.sec-heading {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--soft);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+.data-table th, .data-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+.data-table th {
+  background: var(--surface);
+  color: var(--soft);
+  font-weight: 600;
+  font-size: 0.76rem;
+}
+.sub-cell-yr {
+  display: none;
+}
+@media (max-width: 559px) {
+  .data-table {
+    font-size: 0.74rem;
+  }
+  .data-table th, .data-table td {
+    padding: 5px 5px;
+  }
+  .data-table td:first-child,
+  .data-table th:first-child {
+    white-space: normal;
+    line-height: 1.25;
+  }
+  .col-hide-sm {
+    display: none;
+  }
+  .sub-cell-yr {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 400;
+    color: var(--soft);
+  }
+}
+.data-table td.num, .data-table th.num {
+  text-align: right;
+}
+.data-table tr:last-child td { border-bottom: 0; }
+.data-table tr.is-total td {
+  font-weight: 700;
+  background: #f4f7f5;
+}
+.data-table tr.is-selected-regime td {
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.pos { color: var(--b2b); font-weight: 600; }
+.neg { color: var(--danger); font-weight: 600; }
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--soft);
+}
+
+/* Dialog */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 16px;
+  background: #fffef9;
+  padding: 20px;
+}
+dialog::backdrop { background: #1e232152; }
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.dialog-head h2 { margin: 0; font-size: 1.15rem; }
+#close {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: 10px;
+  background: #ebe7de;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.lang-row label { font-weight: 600; }
+.lang-row select {
+  min-height: var(--tap-min);
+  min-width: 9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  padding: 6px 10px;
+  background: var(--surface);
+}
+.guide-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+}
+.guide-body h3, dialog h3 { margin: 10px 0 4px; font-size: 0.96rem; }
+.guide-body p, dialog p { margin: 0 0 6px; font-size: 0.88rem; }
+
+#update[hidden] { display: none; }
+#update, #offline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #ebe7de;
+  text-decoration: none;
+  cursor: pointer;
+  margin-top: 8px;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.88rem; }
+
+#versions { margin-block: 12px; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 10px; min-height: 44px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+.current-version { font-weight: 600; font-size: 0.9rem; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.84rem; color: var(--soft); }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center;
+  background: #ebe7de; color: inherit; text-decoration: none;
+  padding: 8px 12px; border-radius: 10px; min-width: 48px; min-height: 44px; border: 0; cursor: pointer;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#allVersions { width: 100%; margin-top: 6px; }
+#versions [hidden] { display: none; }
+
+dialog footer {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 10px;
+  font-size: 0.88rem;
+}
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+
+/* Toast popover="manual" */
+#toast {
+  display: none;
+  position: fixed;
+  inset: auto auto calc(18px + env(safe-area-inset-bottom, 0px)) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.88rem;
+  max-width: min(92vw, 26rem);
+  box-shadow: 0 6px 20px #0003;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+#toast:popover-open, #toast.show {
+  display: inline-flex;
+  opacity: 1;
+}
+.toast-undo {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid #ffffff55;
+  border-radius: 999px;
+  background: #ffffff1f;
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* A4 Formal Print Layout (R132 / R161) */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+@media print {
+  body {
+    background: #fff;
+    padding: 0;
+    color: #000;
+  }
+  [hidden]:not(.panel),
+  .app-header, .mobile-sticky-bar, .tabs, .left-col, .no-print, dialog, #toast {
+    display: none !important;
+  }
+  .col-hide-sm {
+    display: table-cell !important;
+  }
+  .sub-cell-yr {
+    display: none !important;
+  }
+  .workspace {
+    display: block;
+  }
+  .right-col {
+    display: block !important;
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  .report-card {
+    border: 0;
+    padding: 0;
+  }
+  .print-only-head {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    border-bottom: 2px solid #222;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+  }
+  .print-only-head strong { font-size: 1.25rem; }
+  .print-only-head span { font-size: 0.9rem; color: #444; }
+  .print-only-head small { font-size: 0.8rem; color: #555; }
+  .verdict-banner, .summary-box, .table-wrap {
+    break-inside: avoid;
+  }
+}
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="app-header">
+      <div class="brand">
+        <strong data-text="appTitle">PL UoP vs B2B</strong>
+        <span class="region-pill" dir="ltr">PL</span>
+        <small class="meta-ver" dir="ltr"><span id="version"></span> · Beta <span class="byline">by TaiOne</span></small>
+      </div>
+      <button id="help" type="button" class="icon-btn" aria-label="Help &amp; Settings" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div id="lawWarning" class="law-warning" role="status" hidden>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3zm0 6v5m0 3.5v.5"/></svg>
+      <span data-text="lawWarning">Tax year parameters may be outdated. Verify current rates on official Ministry of Finance / ZUS announcements — calculator remains open for reference.</span>
+    </div>
+
+    <div id="mobileStickyBar" class="mobile-sticky-bar" aria-live="polite">
+      <div class="sticky-verdict">
+        <strong id="mobileVerdict" class="tabular"></strong>
+        <span id="mobileSub" class="tabular"></span>
+      </div>
+      <button id="mobileJumpResults" type="button" class="btn-chip" data-text="viewBreakdownBtn">Details</button>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button id="tabInputs" type="button" role="tab" aria-selected="true" aria-controls="panelInputs" data-text="tabInputs">Parameters</button>
+      <button id="tabResults" type="button" role="tab" aria-selected="false" aria-controls="panelResults" data-text="tabResults">Comparison</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelInputs" class="panel left-col is-active" aria-labelledby="tabInputs">
+        <div class="card">
+          <div class="card-head-row">
+            <span class="region-note" data-text="regionTag">Poland · Tax &amp; ZUS 2025–2026</span>
+            <div class="head-mini-actions">
+              <button id="loadSampleBtn" type="button" class="btn-ghost-sm" data-text="loadSampleBtn">Sample 15k</button>
+              <button id="resetBtn" type="button" class="btn-ghost-sm danger" data-text="resetBtn">Reset</button>
+            </div>
+          </div>
+
+          <div class="seg-control" role="group" aria-labelledby="modeGroupLabel">
+            <span id="modeGroupLabel" class="sr-only" data-text="modeLabel">Comparison basis</span>
+            <button id="modeSameBtn" type="button" class="seg-btn is-selected" data-text="modeSameAmount">Same gross / invoice</button>
+            <button id="modeEmployerBtn" type="button" class="seg-btn" data-text="modeEmployerCost">Same employer cost</button>
+          </div>
+
+          <div class="field-group">
+            <label class="field" for="amountInput">
+              <span id="amountLabel" data-text="amountLabelSame">Monthly amount (UoP gross = B2B net invoice)</span>
+              <span class="input-box">
+                <input id="amountInput" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="15000">
+                <span class="unit-suffix" dir="ltr">zł</span>
+              </span>
+            </label>
+            <div class="preset-row" role="group" aria-labelledby="presetGroupLabel">
+              <span id="presetGroupLabel" class="sr-only" data-text="presetLabel">Quick amounts</span>
+              <button type="button" class="preset-btn tabular" data-preset="10000">10 000</button>
+              <button type="button" class="preset-btn tabular" data-preset="15000">15 000</button>
+              <button type="button" class="preset-btn tabular" data-preset="20000">20 000</button>
+              <button type="button" class="preset-btn tabular" data-preset="30000">30 000</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <label class="field" for="taxYearSelect">
+              <span data-text="taxYearLabel">Tax year</span>
+              <select id="taxYearSelect">
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+              </select>
+            </label>
+            <label class="field" for="uopKupSelect">
+              <span data-text="uopKupLabel">UoP KUP (tax cost)</span>
+              <select id="uopKupSelect">
+                <option value="250" data-text="kup250">250 zł / mo (local)</option>
+                <option value="300" data-text="kup300">300 zł / mo (commuter)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label class="field" for="b2bFormSelect">
+              <span data-text="b2bFormLabel">B2B tax regime</span>
+              <select id="b2bFormSelect">
+                <option value="ryczalt" data-text="formRyczalt">Ryczałt (lump-sum)</option>
+                <option value="liniowy" data-text="formLiniowy">Podatek liniowy (19%)</option>
+                <option value="skala" data-text="formSkala">Skala (12% / 32%)</option>
+              </select>
+            </label>
+            <label class="field" for="ryczaltRateSelect" id="ryczaltRateWrap">
+              <span data-text="ryczaltRateLabel">Ryczałt rate</span>
+              <select id="ryczaltRateSelect">
+                <option value="8.5">8.5%</option>
+                <option value="12">12% (IT)</option>
+                <option value="14">14%</option>
+                <option value="15">15%</option>
+                <option value="17">17%</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label class="field" for="b2bZusSelect">
+              <span data-text="b2bZusLabel">B2B ZUS tier</span>
+              <select id="b2bZusSelect">
+                <option value="duzy" data-text="zusDuzy">Duży ZUS (full)</option>
+                <option value="preferencyjny" data-text="zusPref">Preferencyjny (24 mo)</option>
+                <option value="ulga" data-text="zusUlga">Ulga na start (6 mo)</option>
+              </select>
+            </label>
+            <label class="field" for="b2bCostsInput">
+              <span data-text="b2bCostsLabel">Monthly B2B costs (net PLN)</span>
+              <span class="input-box">
+                <input id="b2bCostsInput" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="0">
+                <span class="unit-suffix" dir="ltr">zł</span>
+              </span>
+            </label>
+          </div>
+
+          <details id="exceptionsDetails" class="exceptions-sec">
+            <summary data-text="exceptionsTitle">Exceptions &amp; adjustments (optional)</summary>
+            <div class="exceptions-body">
+              <label class="check-row" for="b2bChoroboweCheck">
+                <input id="b2bChoroboweCheck" type="checkbox" checked>
+                <span data-text="b2bChoroboweLabel">Voluntary sickness ZUS (chorobowe 2.45%)</span>
+              </label>
+              <label class="check-row" for="uopPpkCheck">
+                <input id="uopPpkCheck" type="checkbox">
+                <span data-text="uopPpkLabel">UoP PPK (2% employee + 1.5% employer)</span>
+              </label>
+              <label class="check-row" for="uopPit0Check">
+                <input id="uopPit0Check" type="checkbox">
+                <span data-text="uopPit0Label">UoP PIT-0 under 26 (up to 85,528 zł / yr)</span>
+              </label>
+              <div class="grid-2 compact-row">
+                <label class="field" for="uopKup50Select">
+                  <span data-text="uopKup50Label">UoP 50% IP KUP share</span>
+                  <select id="uopKup50Select">
+                    <option value="0">0%</option>
+                    <option value="50">50%</option>
+                    <option value="70">70%</option>
+                    <option value="80">80%</option>
+                  </select>
+                </label>
+                <label class="field" for="b2bVacationInput">
+                  <span data-text="b2bVacationLabel">Unpaid B2B days off / yr</span>
+                  <span class="input-box">
+                    <input id="b2bVacationInput" type="number" min="0" max="40" step="1" size="1" dir="ltr" value="0">
+                    <span class="unit-suffix" data-text="daysUnit">days</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="panelResults" class="panel right-col" aria-labelledby="tabResults">
+        <article id="reportSheet" class="card report-card" aria-label="Comparison report">
+          <div class="print-only-head">
+            <strong data-text="appTitle">PL UoP vs B2B</strong>
+            <span data-text="printSubtitle">Poland Statutory Comparison Report (UoP vs B2B) · Local Simulation</span>
+            <small><span data-text="printDateLabel">Generated</span>: <span id="printDate" dir="ltr"></span></small>
+          </div>
+
+          <div class="verdict-banner" id="verdictBanner">
+            <div class="verdict-copy">
+              <h1 id="verdictHeadline" class="verdict-title tabular"></h1>
+              <p id="verdictSubline" class="verdict-sub tabular"></p>
+            </div>
+            <div class="verdict-actions no-print">
+              <button id="shareBtn" type="button" class="btn-primary" data-role="share">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>
+                <span data-text="share">Share result</span>
+              </button>
+              <button id="printBtn" type="button" class="btn-secondary">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v7H6z"/></svg>
+                <span data-text="printBtn">Print / A4 PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="summary-pair">
+            <div class="summary-box is-uop">
+              <div class="sum-head">
+                <strong data-text="uopCardTitle">UoP (Employment)</strong>
+                <span id="uopBurdenBadge" class="badge tabular"></span>
+              </div>
+              <div class="sum-main tabular" id="uopMonthlyNet"></div>
+              <div class="sum-meta tabular">
+                <span data-text="annualNetLabel">Net / year</span>: <strong id="uopAnnualNet"></strong>
+              </div>
+              <div class="sum-meta tabular">
+                <span data-text="employerCostLabel">Employer cost</span>: <span id="uopEmployerCost"></span>
+              </div>
+            </div>
+
+            <div class="summary-box is-b2b">
+              <div class="sum-head">
+                <strong id="b2bCardTitle">B2B (Sole trader)</strong>
+                <span id="b2bBurdenBadge" class="badge tabular"></span>
+              </div>
+              <div class="sum-main tabular" id="b2bMonthlyNet"></div>
+              <div class="sum-meta tabular">
+                <span data-text="annualNetLabel">Net / year</span>: <strong id="b2bAnnualNet"></strong>
+              </div>
+              <div class="sum-meta tabular">
+                <span data-text="b2bInvoiceLabel">B2B invoice</span>: <span id="b2bInvoiceDisplay"></span>
+              </div>
+            </div>
+          </div>
+
+          <div id="flagsRow" class="flags-row" hidden></div>
+
+          <div class="table-section">
+            <h2 class="sec-heading" data-text="breakdownTitle">Monthly &amp; Annual Breakdown</h2>
+            <div class="table-wrap">
+              <table class="data-table tabular">
+                <thead>
+                  <tr>
+                    <th data-text="colItem">Component</th>
+                    <th class="num" data-text="colUopMo">UoP / mo</th>
+                    <th class="num" data-text="colB2bMo">B2B / mo</th>
+                    <th class="num" data-text="colDiffYr">Diff / yr</th>
+                  </tr>
+                </thead>
+                <tbody id="breakdownBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="table-section">
+            <h2 class="sec-heading" data-text="matrixTitle">All B2B Regimes at This Income</h2>
+            <div class="table-wrap">
+              <table class="data-table tabular">
+                <thead>
+                  <tr>
+                    <th data-text="colRegime">Regime</th>
+                    <th class="num" data-text="colNetMo">Net / mo</th>
+                    <th class="num col-hide-sm" data-text="colNetYr">Net / yr</th>
+                    <th class="num" data-text="colVsUop">vs UoP / mo</th>
+                    <th class="num" data-text="colBurden">Wedge</th>
+                  </tr>
+                </thead>
+                <tbody id="matrixBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <p class="disclaimer" data-text="disclaimer"></p>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+
+    <div class="guide-body">
+      <h3 data-text="guideTitle">About PL UoP vs B2B Calculator</h3>
+      <p data-text="guideText1"></p>
+      <p data-text="guideText2"></p>
+      <p class="disclaimer" data-text="disclaimer"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=pl-uop-vs-b2b&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.PlTaxCalc = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
+  /**
+   * Standard machine-readable regulatory metadata (R130).
+   */
+  const LAW_META = Object.freeze({
+    region: 'PL',
+    taxYear: '2025-2026',
+    effectiveFrom: '2026-01-01',
+    reviewDue: '2027-01-01',
+    authority: 'Ministerstwo Finansów, ZUS, GUS (Polska)',
+    officialUrl: 'https://www.podatki.gov.pl/'
+  });
+
+  // All monetary amounts are stored in integer grosze (1 PLN = 100 gr).
+  const YEAR_PARAMS = Object.freeze({
+    2026: Object.freeze({
+      year: 2026,
+      minWageGr: 480600,
+      zus30LimitGr: 28260000,
+      avgWageQ4Gr: 922864,
+      duzyZusBaseGr: 565200,
+      prefZusBaseGr: 144180,
+      minHealthGr: 43254,
+      liniowyHealthDeductCapGr: 1410000,
+      ryczaltHealthMonthlyGr: Object.freeze({
+        upTo60k: 49835,
+        to300k: 83058,
+        over300k: 149504
+      }),
+      duzyZusMonthlyGr: Object.freeze({
+        emerytalna: 110327,
+        rentowa: 45216,
+        wypadkowa: 9439,
+        chorobowa: 13847,
+        fp: 13847
+      }),
+      prefZusMonthlyGr: Object.freeze({
+        emerytalna: 28144,
+        rentowa: 11534,
+        wypadkowa: 2408,
+        chorobowa: 3532,
+        fp: 0
+      })
+    }),
+    2025: Object.freeze({
+      year: 2025,
+      minWageGr: 466600,
+      zus30LimitGr: 26019000,
+      avgWageQ4Gr: 854918,
+      duzyZusBaseGr: 520380,
+      prefZusBaseGr: 139980,
+      minHealthGr: 31496,
+      liniowyHealthDeductCapGr: 1290000,
+      ryczaltHealthMonthlyGr: Object.freeze({
+        upTo60k: 46166,
+        to300k: 76943,
+        over300k: 138497
+      }),
+      duzyZusMonthlyGr: Object.freeze({
+        emerytalna: 101578,
+        rentowa: 41630,
+        wypadkowa: 8690,
+        chorobowa: 12749,
+        fp: 12749
+      }),
+      prefZusMonthlyGr: Object.freeze({
+        emerytalna: 27324,
+        rentowa: 11198,
+        wypadkowa: 2338,
+        chorobowa: 3430,
+        fp: 0
+      })
+    })
+  });
+
+  const PIT_CONSTANTS = Object.freeze({
+    skalaThresholdGr: 12000000,       // 120,000.00 PLN
+    skalaReducingAnnualGr: 360000,    // 3,600.00 PLN (12% of 30,000 PLN tax-free allowance)
+    pit0LimitAnnualGr: 8552800,       // 85,528.00 PLN (Ulga dla młodych <26)
+    kup50LimitAnnualGr: 12000000,     // 120,000.00 PLN annual cap for 50% KUP
+    solidarityThresholdGr: 100000000, // 1,000,000.00 PLN (4% Danina solidarnościowa)
+    ryczaltTier1Gr: 6000000,          // 60,000.00 PLN
+    ryczaltTier2Gr: 30000000,         // 300,000.00 PLN
+    workingDaysPerYear: 252
+  });
+
+  const RYCZALT_RATES = Object.freeze([8.5, 12, 14, 15, 17]);
+
+  function parseIsoDateUtc(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso ?? '').trim());
+    if (!m) return NaN;
+    return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  }
+
+  /**
+   * Checks whether current UTC date has passed LAW_META.reviewDue (R130).
+   */
+  function isLawReviewDue(nowMs = Date.now()) {
+    const dueUtc = parseIsoDateUtc(LAW_META.reviewDue);
+    if (!Number.isFinite(dueUtc)) return false;
+    const d = new Date(nowMs);
+    const todayUtc = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+    return todayUtc > dueUtc;
+  }
+
+  /**
+   * Parses a user-entered PLN amount into non-negative integer grosze.
+   */
+  function parsePlnGrosze(raw, maxGr = 500000000) {
+    if (typeof raw === 'number') {
+      if (!Number.isFinite(raw) || raw < 0) return 0;
+      return Math.min(maxGr, Math.round(raw * 100));
+    }
+    const cleaned = String(raw ?? '').replace(/[złPLN\s\u00a0]/gi, '').trim();
+    if (!cleaned) return 0;
+    const lastDot = cleaned.lastIndexOf('.');
+    const lastComma = cleaned.lastIndexOf(',');
+    let normalized = cleaned;
+    if (lastComma > lastDot) {
+      normalized = cleaned.replaceAll('.', '').replace(',', '.');
+    } else if (lastDot > lastComma) {
+      normalized = cleaned.replaceAll(',', '');
+    } else {
+      normalized = cleaned.replace(',', '.');
+    }
+    const val = Number.parseFloat(normalized);
+    if (!Number.isFinite(val) || val < 0) return 0;
+    return Math.min(maxGr, Math.round(val * 100));
+  }
+
+  function roundPlnGrosze(grosze) {
+    return Math.round(Math.max(0, grosze) / 100) * 100;
+  }
+
+  function formatPln(grosze, lang = 'pl', decimals = 2) {
+    const num = Math.round(grosze) / 100;
+    const locale = lang === 'pl' ? 'pl-PL' : 'en-IE';
+    try {
+      const formatted = new Intl.NumberFormat(locale, {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      }).format(num);
+      return `${formatted} zł`;
+    } catch {
+      return `${num.toFixed(decimals)} zł`;
+    }
+  }
+
+  function formatInputPln(grosze) {
+    if (!Number.isFinite(grosze) || grosze <= 0) return '0';
+    if (grosze % 100 === 0) return String(Math.round(grosze / 100));
+    return (grosze / 100).toFixed(2).replace('.', ',');
+  }
+
+  function clampInt(val, min, max, fallback) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, Math.round(n)));
+  }
+
+  function normalizeState(raw = {}) {
+    const year = raw.taxYear === 2025 || raw.taxYear === '2025' ? 2025 : 2026;
+    const compareMode = raw.compareMode === 'employerCost' ? 'employerCost' : 'sameAmount';
+    const monthlyGrossGr = parsePlnGrosze(raw.monthlyGrossGr !== undefined ? raw.monthlyGrossGr / 100 : 15000);
+    const b2bCostsGr = parsePlnGrosze(raw.b2bCostsGr !== undefined ? raw.b2bCostsGr / 100 : 0, 200000000);
+    const uopKup = raw.uopKup === 300 ? 300 : 250;
+    const b2bForm = ['ryczalt', 'liniowy', 'skala'].includes(raw.b2bForm) ? raw.b2bForm : 'ryczalt';
+    const ryczaltRate = RYCZALT_RATES.includes(Number(raw.ryczaltRate)) ? Number(raw.ryczaltRate) : 12;
+    const b2bZusTier = ['ulga', 'preferencyjny', 'duzy'].includes(raw.b2bZusTier) ? raw.b2bZusTier : 'duzy';
+    const b2bChorobowe = raw.b2bChorobowe !== false;
+    const uopPpk = raw.uopPpk === true;
+    const uopPit0 = raw.uopPit0 === true;
+    const uopKup50Pct = clampInt(raw.uopKup50Pct, 0, 80, 0);
+    const b2bVacationDays = clampInt(raw.b2bVacationDays, 0, 40, 0);
+
+    return {
+      taxYear: year,
+      compareMode,
+      monthlyGrossGr,
+      b2bCostsGr,
+      uopKup,
+      b2bForm,
+      ryczaltRate,
+      b2bZusTier,
+      b2bChorobowe,
+      uopPpk,
+      uopPit0,
+      uopKup50Pct,
+      b2bVacationDays
+    };
+  }
+
+  function computeSkalaAnnualPit(taxBaseGr) {
+    const roundedBaseGr = roundPlnGrosze(taxBaseGr);
+    let pitGr = 0;
+    if (roundedBaseGr <= PIT_CONSTANTS.skalaThresholdGr) {
+      pitGr = Math.max(0, Math.round(roundedBaseGr * 12 / 100) - PIT_CONSTANTS.skalaReducingAnnualGr);
+    } else {
+      const firstBracket = Math.round(PIT_CONSTANTS.skalaThresholdGr * 12 / 100) - PIT_CONSTANTS.skalaReducingAnnualGr;
+      const excess = roundedBaseGr - PIT_CONSTANTS.skalaThresholdGr;
+      pitGr = firstBracket + Math.round(excess * 32 / 100);
+    }
+    if (roundedBaseGr > PIT_CONSTANTS.solidarityThresholdGr) {
+      pitGr += Math.round((roundedBaseGr - PIT_CONSTANTS.solidarityThresholdGr) * 4 / 100);
+    }
+    return roundPlnGrosze(pitGr);
+  }
+
+  /**
+   * Computes exact 12-month UoP breakdown in integer grosze.
+   * Invariant: annualNet + annualEmpZus + annualHealth + annualPit + annualPpkEmp === annualGross.
+   */
+  function computeUop(state, params) {
+    const mGross = Math.max(0, state.monthlyGrossGr);
+    let cumGrossForCap = 0;
+    let cumPit0Used = 0;
+    let cumKup50Used = 0;
+
+    let annualGross = 0;
+    let annualEmpZus = 0;
+    let annualErZus = 0;
+    let annualHealth = 0;
+    let annualPpkEmp = 0;
+    let annualPpkEr = 0;
+    let annualTaxBase = 0;
+    let zusCapMonth = null;
+
+    for (let m = 1; m <= 12; m++) {
+      const remainingCap = Math.max(0, params.zus30LimitGr - cumGrossForCap);
+      const capBase = Math.min(mGross, remainingCap);
+      if (zusCapMonth === null && cumGrossForCap + mGross > params.zus30LimitGr) {
+        zusCapMonth = m;
+      }
+      cumGrossForCap += mGross;
+
+      const empEmeryt = Math.round(capBase * 976 / 10000);
+      const empRent = Math.round(capBase * 150 / 10000);
+      const empChor = Math.round(mGross * 245 / 10000);
+      const empZus = empEmeryt + empRent + empChor;
+
+      const erEmeryt = Math.round(capBase * 976 / 10000);
+      const erRent = Math.round(capBase * 650 / 10000);
+      const erWyp = Math.round(mGross * 167 / 10000);
+      const erFp = Math.round(mGross * 245 / 10000);
+      const erFgsp = Math.round(mGross * 10 / 10000);
+      const erZus = erEmeryt + erRent + erWyp + erFp + erFgsp;
+
+      const ppkEmp = state.uopPpk ? Math.round(mGross * 200 / 10000) : 0;
+      const ppkEr = state.uopPpk ? Math.round(mGross * 150 / 10000) : 0;
+
+      const healthBase = Math.max(0, mGross - empZus);
+      const health = Math.round(healthBase * 900 / 10000);
+
+      const pit0Rem = state.uopPit0 ? Math.max(0, PIT_CONSTANTS.pit0LimitAnnualGr - cumPit0Used) : 0;
+      const exemptGross = Math.min(mGross, pit0Rem);
+      cumPit0Used += exemptGross;
+
+      const nonExemptGross = mGross - exemptGross;
+      const taxableGross = nonExemptGross + ppkEr;
+      const deductibleZus = mGross > 0 ? Math.round(empZus * nonExemptGross / mGross) : 0;
+      const baseAfterZus = Math.max(0, taxableGross - deductibleZus);
+
+      let kup = 0;
+      if (nonExemptGross > 0) {
+        if (state.uopKup50Pct > 0) {
+          const creativeBase = Math.round(baseAfterZus * state.uopKup50Pct / 100);
+          const rawKup50 = Math.round(creativeBase * 50 / 100);
+          const kup50 = Math.min(rawKup50, Math.max(0, PIT_CONSTANTS.kup50LimitAnnualGr - cumKup50Used));
+          cumKup50Used += kup50;
+          const stdKup = state.uopKup === 300 ? 30000 : 25000;
+          kup = Math.min(baseAfterZus, kup50 + stdKup);
+        } else {
+          kup = Math.min(baseAfterZus, state.uopKup === 300 ? 30000 : 25000);
+        }
+      }
+
+      const mTaxBase = Math.max(0, baseAfterZus - kup);
+      annualGross += mGross;
+      annualEmpZus += empZus;
+      annualErZus += erZus;
+      annualHealth += health;
+      annualPpkEmp += ppkEmp;
+      annualPpkEr += ppkEr;
+      annualTaxBase += mTaxBase;
+    }
+
+    const annualPit = computeSkalaAnnualPit(annualTaxBase);
+    const annualNet = annualGross - annualEmpZus - annualHealth - annualPit - annualPpkEmp;
+    const annualEmployerCost = annualGross + annualErZus + annualPpkEr;
+    const pit32Crossed = roundPlnGrosze(annualTaxBase) > PIT_CONSTANTS.skalaThresholdGr;
+
+    return {
+      annualGross,
+      annualEmpZus,
+      annualErZus,
+      annualHealth,
+      annualPit,
+      annualPpkEmp,
+      annualPpkEr,
+      annualNet,
+      annualEmployerCost,
+      annualTaxBase,
+      monthlyGross: Math.round(annualGross / 12),
+      monthlyEmpZus: Math.round(annualEmpZus / 12),
+      monthlyErZus: Math.round(annualErZus / 12),
+      monthlyHealth: Math.round(annualHealth / 12),
+      monthlyPit: Math.round(annualPit / 12),
+      monthlyPpkEmp: Math.round(annualPpkEmp / 12),
+      monthlyNet: Math.round(annualNet / 12),
+      monthlyEmployerCost: Math.round(annualEmployerCost / 12),
+      effectiveBurdenPct: annualEmployerCost > 0
+        ? Math.round((annualEmployerCost - annualNet) * 1000 / annualEmployerCost) / 10
+        : 0,
+      effectiveNetOfGrossPct: annualGross > 0
+        ? Math.round(annualNet * 1000 / annualGross) / 10
+        : 0,
+      zusCapMonth,
+      pit32Crossed
+    };
+  }
+
+  function getB2bMonthlyZus(tier, chorobowe, params) {
+    if (tier === 'ulga') {
+      return { spoleczne: 0, fp: 0, total: 0 };
+    }
+    const table = tier === 'preferencyjny' ? params.prefZusMonthlyGr : params.duzyZusMonthlyGr;
+    const spoleczne = table.emerytalna + table.rentowa + table.wypadkowa + (chorobowe ? table.chorobowa : 0);
+    const fp = table.fp;
+    return { spoleczne, fp, total: spoleczne + fp };
+  }
+
+  /**
+   * Computes exact 12-month B2B breakdown for a given tax form in integer grosze.
+   * Invariant: annualNet + annualCosts + annualZusTotal + annualHealth + annualPit === annualRevenue.
+   */
+  function computeB2bForForm(form, ryczaltRate, monthlyInvoiceGr, state, params) {
+    const nominalAnnualRevenue = Math.max(0, monthlyInvoiceGr) * 12;
+    const workFactorNumerator = PIT_CONSTANTS.workingDaysPerYear - state.b2bVacationDays;
+    const annualRevenue = state.b2bVacationDays > 0
+      ? Math.round(nominalAnnualRevenue * workFactorNumerator / PIT_CONSTANTS.workingDaysPerYear)
+      : nominalAnnualRevenue;
+    const annualCosts = Math.min(annualRevenue, Math.max(0, state.b2bCostsGr) * 12);
+
+    const zusMo = getB2bMonthlyZus(state.b2bZusTier, state.b2bChorobowe, params);
+    const annualZusSpoleczne = zusMo.spoleczne * 12;
+    const annualFp = zusMo.fp * 12;
+    const annualZusTotal = annualZusSpoleczne + annualFp;
+
+    let annualHealth = 0;
+    let annualPit = 0;
+    let healthTier = null;
+    let pit32Crossed = false;
+
+    if (form === 'ryczalt') {
+      const revenueAfterZus = Math.max(0, annualRevenue - annualZusSpoleczne);
+      let monthlyHealth = params.ryczaltHealthMonthlyGr.upTo60k;
+      healthTier = 'tier1';
+      if (revenueAfterZus > PIT_CONSTANTS.ryczaltTier2Gr) {
+        monthlyHealth = params.ryczaltHealthMonthlyGr.over300k;
+        healthTier = 'tier3';
+      } else if (revenueAfterZus > PIT_CONSTANTS.ryczaltTier1Gr) {
+        monthlyHealth = params.ryczaltHealthMonthlyGr.to300k;
+        healthTier = 'tier2';
+      }
+      annualHealth = monthlyHealth * 12;
+      const healthDeduct = Math.round(annualHealth / 2);
+      const taxBaseGr = roundPlnGrosze(Math.max(0, annualRevenue - annualZusSpoleczne - healthDeduct));
+      const rateBps = Math.round(ryczaltRate * 100);
+      annualPit = roundPlnGrosze(Math.round(taxBaseGr * rateBps / 10000));
+    } else if (form === 'liniowy') {
+      const incomeBeforeHealth = Math.max(0, annualRevenue - annualCosts - annualZusTotal);
+      annualHealth = Math.max(params.minHealthGr * 12, Math.round(incomeBeforeHealth * 490 / 10000));
+      const healthDeduct = Math.min(annualHealth, params.liniowyHealthDeductCapGr);
+      const taxBaseGr = roundPlnGrosze(Math.max(0, incomeBeforeHealth - healthDeduct));
+      let rawPit = Math.round(taxBaseGr * 1900 / 10000);
+      if (taxBaseGr > PIT_CONSTANTS.solidarityThresholdGr) {
+        rawPit += Math.round((taxBaseGr - PIT_CONSTANTS.solidarityThresholdGr) * 4 / 100);
+      }
+      annualPit = roundPlnGrosze(rawPit);
+    } else {
+      const incomeBeforeHealth = Math.max(0, annualRevenue - annualCosts - annualZusTotal);
+      annualHealth = Math.max(params.minHealthGr * 12, Math.round(incomeBeforeHealth * 900 / 10000));
+      const taxBaseGr = roundPlnGrosze(incomeBeforeHealth);
+      annualPit = computeSkalaAnnualPit(taxBaseGr);
+      pit32Crossed = taxBaseGr > PIT_CONSTANTS.skalaThresholdGr;
+    }
+
+    const annualNet = annualRevenue - annualCosts - annualZusTotal - annualHealth - annualPit;
+    const totalTaxesAndZus = annualZusTotal + annualHealth + annualPit;
+
+    return {
+      form,
+      ryczaltRate,
+      annualRevenue,
+      nominalAnnualRevenue,
+      annualCosts,
+      annualZusSpoleczne,
+      annualFp,
+      annualZusTotal,
+      annualHealth,
+      annualPit,
+      annualNet,
+      monthlyRevenue: Math.round(annualRevenue / 12),
+      monthlyCosts: Math.round(annualCosts / 12),
+      monthlyZusTotal: Math.round(annualZusTotal / 12),
+      monthlyHealth: Math.round(annualHealth / 12),
+      monthlyPit: Math.round(annualPit / 12),
+      monthlyNet: Math.round(annualNet / 12),
+      effectiveBurdenPct: annualRevenue > 0
+        ? Math.round(totalTaxesAndZus * 1000 / annualRevenue) / 10
+        : 0,
+      healthTier,
+      pit32Crossed
+    };
+  }
+
+  /**
+   * Computes full comparison between UoP and selected B2B regime + 3-regime matrix.
+   */
+  function computeComparison(rawState) {
+    const state = normalizeState(rawState);
+    const params = YEAR_PARAMS[state.taxYear];
+    const uop = computeUop(state, params);
+    const b2bMonthlyInvoiceGr = state.compareMode === 'employerCost'
+      ? uop.monthlyEmployerCost
+      : state.monthlyGrossGr;
+
+    const b2b = computeB2bForForm(state.b2bForm, state.ryczaltRate, b2bMonthlyInvoiceGr, state, params);
+    const matrix = [
+      { id: 'ryczalt', labelKey: 'formRyczaltShort', rate: state.ryczaltRate, result: computeB2bForForm('ryczalt', state.ryczaltRate, b2bMonthlyInvoiceGr, state, params) },
+      { id: 'liniowy', labelKey: 'formLiniowyShort', rate: 19, result: computeB2bForForm('liniowy', 19, b2bMonthlyInvoiceGr, state, params) },
+      { id: 'skala', labelKey: 'formSkalaShort', rate: null, result: computeB2bForForm('skala', 12, b2bMonthlyInvoiceGr, state, params) }
+    ];
+
+    const annualDiffGr = b2b.annualNet - uop.annualNet;
+    const monthlyDiffGr = b2b.monthlyNet - uop.monthlyNet;
+    const winner = annualDiffGr > 0 ? 'b2b' : annualDiffGr < 0 ? 'uop' : 'tie';
+
+    return {
+      state,
+      params,
+      uop,
+      b2b,
+      matrix,
+      annualDiffGr,
+      monthlyDiffGr,
+      winner
+    };
+  }
+
+  /**
+   * Encodes comparison parameters into a compact URL hash fragment (privacy-safe, zero PII).
+   */
+  function encodeShareHash(state) {
+    const s = normalizeState(state);
+    const p = new URLSearchParams();
+    p.set('y', String(s.taxYear));
+    p.set('m', s.compareMode === 'employerCost' ? 'ec' : 'eq');
+    p.set('g', String(Math.round(s.monthlyGrossGr / 100)));
+    p.set('f', s.b2bForm);
+    p.set('rr', String(s.ryczaltRate));
+    p.set('z', s.b2bZusTier);
+    if (s.b2bCostsGr > 0) p.set('c', String(Math.round(s.b2bCostsGr / 100)));
+    if (s.uopKup === 300) p.set('k', '300');
+    if (!s.b2bChorobowe) p.set('ch', '0');
+    if (s.uopPpk) p.set('ppk', '1');
+    if (s.uopPit0) p.set('p0', '1');
+    if (s.uopKup50Pct > 0) p.set('k50', String(s.uopKup50Pct));
+    if (s.b2bVacationDays > 0) p.set('vac', String(s.b2bVacationDays));
+    return '#' + p.toString();
+  }
+
+  function decodeShareHash(hashStr) {
+    const raw = String(hashStr ?? '').replace(/^#/, '');
+    if (!raw || !raw.includes('=')) return null;
+    const p = new URLSearchParams(raw);
+    if (!p.has('g') && !p.has('f')) return null;
+    return normalizeState({
+      taxYear: p.get('y') === '2025' ? 2025 : 2026,
+      compareMode: p.get('m') === 'ec' ? 'employerCost' : 'sameAmount',
+      monthlyGrossGr: Math.max(0, Number(p.get('g') || 15000)) * 100,
+      b2bCostsGr: Math.max(0, Number(p.get('c') || 0)) * 100,
+      uopKup: p.get('k') === '300' ? 300 : 250,
+      b2bForm: p.get('f') || 'ryczalt',
+      ryczaltRate: Number(p.get('rr') || 12),
+      b2bZusTier: p.get('z') || 'duzy',
+      b2bChorobowe: p.get('ch') !== '0',
+      uopPpk: p.get('ppk') === '1',
+      uopPit0: p.get('p0') === '1',
+      uopKup50Pct: Number(p.get('k50') || 0),
+      b2bVacationDays: Number(p.get('vac') || 0)
+    });
+  }
+
+  return {
+    LAW_META,
+    YEAR_PARAMS,
+    PIT_CONSTANTS,
+    RYCZALT_RATES,
+    isLawReviewDue,
+    parsePlnGrosze,
+    formatPln,
+    formatInputPln,
+    normalizeState,
+    computeUop,
+    computeB2bForForm,
+    computeComparison,
+    encodeShareHash,
+    decodeShareHash
+  };
+});
+</script>
+<script>
+'use strict';
+
+const messages = {
+  en: {
+    name: 'English',
+    appTitle: 'PL UoP vs B2B',
+    regionTag: 'Poland · Tax & ZUS 2025–2026',
+    lawWarning: 'Tax year parameters may be outdated. Verify current rates on official Ministry of Finance / ZUS announcements — calculator remains open for reference.',
+    tabInputs: 'Parameters',
+    tabResults: 'Comparison',
+    modeLabel: 'Comparison basis',
+    modeSameAmount: 'Same gross / invoice',
+    modeEmployerCost: 'Same employer cost',
+    amountLabelSame: 'Monthly amount (UoP gross = B2B net invoice)',
+    amountLabelEmployer: 'Monthly UoP gross (B2B invoice = employer cost)',
+    presetLabel: 'Quick amounts',
+    taxYearLabel: 'Tax year',
+    uopKupLabel: 'UoP KUP (tax cost)',
+    kup250: '250 zł / mo (local)',
+    kup300: '300 zł / mo (commuter)',
+    b2bFormLabel: 'B2B tax regime',
+    formRyczalt: 'Ryczałt (lump-sum)',
+    formLiniowy: 'Podatek liniowy (19%)',
+    formSkala: 'Skala (12% / 32%)',
+    formRyczaltShort: 'Ryczałt',
+    formLiniowyShort: 'Liniowy 19%',
+    formSkalaShort: 'Skala 12/32%',
+    ryczaltRateLabel: 'Ryczałt rate',
+    b2bZusLabel: 'B2B ZUS tier',
+    zusDuzy: 'Duży ZUS (full)',
+    zusPref: 'Preferencyjny (24 mo)',
+    zusUlga: 'Ulga na start (6 mo)',
+    b2bCostsLabel: 'Monthly B2B costs (net PLN)',
+    exceptionsTitle: 'Exceptions & adjustments (optional)',
+    b2bChoroboweLabel: 'Voluntary sickness ZUS (chorobowe 2.45%)',
+    uopPpkLabel: 'UoP PPK (2% employee + 1.5% employer)',
+    uopPit0Label: 'UoP PIT-0 under 26 (up to 85,528 zł / yr)',
+    uopKup50Label: 'UoP 50% IP KUP share',
+    b2bVacationLabel: 'Unpaid B2B days off / yr',
+    daysUnit: 'days',
+    loadSampleBtn: 'Sample 15k',
+    resetBtn: 'Reset',
+    undo: 'Undo',
+    sampleLoaded: 'Loaded sample (15,000 zł, Ryczałt 12%).',
+    resetDone: 'Reset to default parameters.',
+    verdictB2bWins: 'B2B brings +{diff} / mo',
+    verdictUopWins: 'UoP brings +{diff} / mo',
+    verdictTie: 'UoP and B2B yield the same net',
+    verdictAnnualSub: '{diffYear} / yr difference · full breakdown below',
+    viewBreakdownBtn: 'Details',
+    uopCardTitle: 'UoP (Employment)',
+    b2bCardTitle: 'B2B (Sole trader)',
+    monthlyNetLabel: 'Net / month',
+    annualNetLabel: 'Net / year',
+    effectiveBurdenLabel: 'Total wedge',
+    employerCostLabel: 'Employer cost',
+    b2bInvoiceLabel: 'B2B invoice',
+    share: 'Share result',
+    shareCopied: 'Comparison summary and link copied.',
+    shareFailed: 'Unable to share or copy.',
+    printBtn: 'Print / A4 PDF',
+    breakdownTitle: 'Monthly & Annual Breakdown',
+    colItem: 'Component',
+    colUopMo: 'UoP / mo',
+    colB2bMo: 'B2B / mo',
+    colDiffYr: 'Diff / yr',
+    rowGross: 'Gross / B2B revenue',
+    rowCosts: 'Business costs',
+    rowZusSocial: 'ZUS social (+ FP)',
+    rowHealth: 'Health (Zdrowotna)',
+    rowPit: 'PIT income tax',
+    rowPpk: 'PPK (2% emp.)',
+    rowNet: 'Net take-home',
+    rowEmployerCost: 'UoP employer total cost',
+    matrixTitle: 'All B2B Regimes at This Income',
+    colRegime: 'Regime',
+    colNetMo: 'Net / mo',
+    colNetYr: 'Net / yr',
+    colVsUop: 'vs UoP / mo',
+    colBurden: 'Wedge',
+    note30xCap: 'UoP crosses 30× ZUS cap in month {m}',
+    notePit32: 'Crosses 120k zł PIT 32% bracket',
+    noteRyczaltTier: 'Ryczałt health tier: {tier}',
+    tier1: '≤ 60k zł',
+    tier2: '60k–300k zł',
+    tier3: '> 300k zł',
+    noteVacation: 'B2B adjusted for {d} unpaid days off / yr',
+    disclaimer: 'For local simulation reference only — not formal tax, ZUS, or legal advice. Based on Poland 2025–2026 statutory rates (Ministerstwo Finansów, ZUS, GUS).',
+    printSubtitle: 'Poland Statutory Comparison Report (UoP vs B2B) · Local Simulation',
+    printDateLabel: 'Generated',
+    help: 'Help & Settings',
+    close: 'Close',
+    language: 'Language',
+    auto: 'Automatic',
+    guideTitle: 'About PL UoP vs B2B Calculator',
+    guideText1: 'Designed exclusively for Poland (PL) employment contract (Umowa o pracę) vs B2B sole proprietorship (JDG) net income comparison under 2025–2026 statutory thresholds.',
+    guideText2: 'Calculations run 100% locally in integer grosze (0.01 zł) across 12 months to accurately capture the 30× ZUS cap, 120k zł PIT 32% threshold, and Ryczałt health tiers. Share links encode only anonymous parameters in the URL fragment.',
+    pastTitle: 'Version history',
+    pastCurrent: 'Current version',
+    pastHint: 'Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.',
+    openPast: 'Open',
+    savePast: 'Download',
+    pastAll: 'Show all versions',
+    pastLoading: 'Loading…',
+    pastEmpty: 'No earlier versions available.',
+    pastUnavailable: 'Connect to the internet and reopen version history to retry.',
+    installApple: 'In Safari, tap Share → Add to Home Screen → Add.',
+    installAndroid: 'In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.',
+    download: 'Download offline HTML',
+    browserUpdates: 'Your browser checks for updates when you open this page.',
+    updates: 'To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.',
+    downloadHelp: 'Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.',
+    fixedVersion: 'The HTML file never updates itself, even online. Download it again for a newer version.',
+    author: 'TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.',
+    feedback: 'Report issue / suggestion / wish',
+    moreApps: 'More apps by TaiOne ↗',
+    moreAppsAria: 'More apps by TaiOne (opens in a new tab)',
+    checkUpdate: 'Check for updates and install',
+    checking: 'Checking…',
+    latest: 'Already up to date.',
+    updated: 'Update saved. It will apply next time you open the app.',
+    updateFailed: 'Update failed. Try again when online.'
+  },
+  pl: {
+    name: 'Polski',
+    appTitle: 'Kalkulator UoP vs B2B',
+    regionTag: 'Polska · Podatki i ZUS 2025–2026',
+    lawWarning: 'Stawki podatkowe mogły ulec zmianie. Sprawdź aktualne komunikaty MF / ZUS — kalkulator pozostaje otwarty do symulacji.',
+    tabInputs: 'Parametry',
+    tabResults: 'Porównanie',
+    modeLabel: 'Baza porównania',
+    modeSameAmount: 'Ta sama kwota (brutto = netto B2B)',
+    modeEmployerCost: 'Ten sam budżet pracodawcy',
+    amountLabelSame: 'Kwota miesięczna (UoP brutto = faktura B2B netto)',
+    amountLabelEmployer: 'Miesięczne brutto na UoP (faktura B2B = koszt pracodawcy)',
+    presetLabel: 'Szybki wybór',
+    taxYearLabel: 'Rok podatkowy',
+    uopKupLabel: 'KUP na UoP',
+    kup250: '250 zł / mies. (zwykłe)',
+    kup300: '300 zł / mies. (zamiejscowe)',
+    b2bFormLabel: 'Forma opodatkowania B2B',
+    formRyczalt: 'Ryczałt ewidencjonowany',
+    formLiniowy: 'Podatek liniowy (19%)',
+    formSkala: 'Skala podatkowa (12% / 32%)',
+    formRyczaltShort: 'Ryczałt',
+    formLiniowyShort: 'Liniowy 19%',
+    formSkalaShort: 'Skala 12/32%',
+    ryczaltRateLabel: 'Stawka ryczałtu',
+    b2bZusLabel: 'Składki ZUS na B2B',
+    zusDuzy: 'Duży ZUS (standard)',
+    zusPref: 'Preferencyjny (24 mies.)',
+    zusUlga: 'Ulga na start (6 mies.)',
+    b2bCostsLabel: 'Koszty miesięczne B2B (netto zł)',
+    exceptionsTitle: 'Ulgi, PPK i urlop (opcjonalnie)',
+    b2bChoroboweLabel: 'Dobrowolne chorobowe B2B (2,45%)',
+    uopPpkLabel: 'PPK na UoP (2% pracownik + 1,5% pracodawca)',
+    uopPit0Label: 'Ulga dla młodych PIT-0 (< 26 lat, do 85 528 zł)',
+    uopKup50Label: 'Autorskie 50% KUP na UoP',
+    b2bVacationLabel: 'Bezurlopowe dni wolne na B2B / rok',
+    daysUnit: 'dni',
+    loadSampleBtn: 'Przykład 15k',
+    resetBtn: 'Resetuj',
+    undo: 'Cofnij',
+    sampleLoaded: 'Wczytano przykład (15 000 zł, ryczałt 12%).',
+    resetDone: 'Przywrócono ustawienia domyślne.',
+    verdictB2bWins: 'B2B daje +{diff} / mies.',
+    verdictUopWins: 'UoP daje +{diff} / mies.',
+    verdictTie: 'UoP i B2B dają tyle samo na rękę',
+    verdictAnnualSub: '{diffYear} / rok różnicy · sprawdź tabelę poniżej',
+    viewBreakdownBtn: 'Szczegóły',
+    uopCardTitle: 'UoP (Etat)',
+    b2bCardTitle: 'B2B (JDG)',
+    monthlyNetLabel: 'Na rękę / mies.',
+    annualNetLabel: 'Na rękę / rok',
+    effectiveBurdenLabel: 'Klin podatkowy',
+    employerCostLabel: 'Koszt pracodawcy',
+    b2bInvoiceLabel: 'Faktura B2B',
+    share: 'Udostępnij wynik',
+    shareCopied: 'Skopiowano podsumowanie i link.',
+    shareFailed: 'Nie udało się udostępnić ani skopiować.',
+    printBtn: 'Drukuj / PDF A4',
+    breakdownTitle: 'Zestawienie miesięczne i roczne',
+    colItem: 'Pozycja',
+    colUopMo: 'UoP / mies.',
+    colB2bMo: 'B2B / mies.',
+    colDiffYr: 'Różnica / rok',
+    rowGross: 'Brutto / przychód B2B',
+    rowCosts: 'Koszty uzyskania (B2B)',
+    rowZusSocial: 'ZUS społeczny (+ FP)',
+    rowHealth: 'Składka zdrowotna',
+    rowPit: 'Podatek dochodowy PIT',
+    rowPpk: 'PPK (2% pracownika)',
+    rowNet: 'Wynagrodzenie netto',
+    rowEmployerCost: 'Całkowity koszt pracodawcy',
+    matrixTitle: 'Wszystkie formy B2B dla tego przychodu',
+    colRegime: 'Forma',
+    colNetMo: 'Netto / mies.',
+    colNetYr: 'Netto / rok',
+    colVsUop: 'vs UoP / mies.',
+    colBurden: 'Obciążenie',
+    note30xCap: 'UoP przekracza limit 30-krotności ZUS w {m}. mies.',
+    notePit32: 'Przekroczony próg 120 tys. zł (32% PIT)',
+    noteRyczaltTier: 'Próg zdrowotnej ryczałtu: {tier}',
+    tier1: '≤ 60 tys. zł',
+    tier2: '60–300 tys. zł',
+    tier3: '> 300 tys. zł',
+    noteVacation: 'B2B skorygowane o {d} dni wolnych w roku',
+    disclaimer: 'Wyłącznie do symulacji poglądowej — nie stanowi oficjalnej porady podatkowej, ZUS ani prawnej. Na podstawie stawek w Polsce 2025–2026 (Ministerstwo Finansów, ZUS, GUS).',
+    printSubtitle: 'Raport porównawczy UoP vs B2B (Polska) · Symulacja lokalna',
+    printDateLabel: 'Wygenerowano',
+    help: 'Pomoc i ustawienia',
+    close: 'Zamknij',
+    language: 'Język',
+    auto: 'Automatycznie',
+    guideTitle: 'O kalkulatorze UoP vs B2B (Polska)',
+    guideText1: 'Narzędzie wyłącznie dla polskiego rynku pracy: porównuje umowę o pracę (UoP) z jednoosobową działalnością gospodarczą (B2B) według progów z lat 2025–2026.',
+    guideText2: 'Wszystkie obliczenia działają w 100% lokalnie w groszach całkowitych przez 12 miesięcy (limit 30-krotności ZUS, próg 120 tys. zł PIT, progi zdrowotnej ryczałtu). Link udostępniania koduje wyłącznie anonimowe parametry w fragmencie URL.',
+    pastTitle: 'Historia wersji',
+    pastCurrent: 'Bieżąca wersja',
+    pastHint: 'Otwórz starszą wersję w nowej karcie z osobnymi ustawieniami albo pobierz jej plik HTML. Obecna aplikacja pozostaje bez zmian.',
+    openPast: 'Otwórz',
+    savePast: 'Pobierz',
+    pastAll: 'Pokaż wszystkie wersje',
+    pastLoading: 'Ładowanie…',
+    pastEmpty: 'Brak starszych wersji.',
+    pastUnavailable: 'Połącz się z internetem i otwórz historię ponownie.',
+    installApple: 'W Safari stuknij Udostępnij → Do ekranu początkowego → Dodaj.',
+    installAndroid: 'W Chrome otwórz menu ⋮ i wybierz Zainstaluj lub Dodaj do ekranu głównego.',
+    download: 'Pobierz HTML offline',
+    browserUpdates: 'Przeglądarka sprawdza aktualizacje przy otwarciu strony.',
+    updates: 'Aby zaktualizować zainstalowaną aplikację, wybierz „Sprawdź i zainstaluj aktualizacje”. Nowa wersja zadziała przy kolejnym uruchomieniu.',
+    downloadHelp: 'Zapisz bieżącą wersję jako plik HTML offline. Nie aktualizuje to wersji zainstalowanej na ekranie.',
+    fixedVersion: 'Plik HTML nigdy nie aktualizuje się sam, nawet online. Pobierz go ponownie, aby mieć nową wersję.',
+    author: 'TaiOne brzmi jak Tajwan. Mam nadzieję, że te małe narzędzia ułatwią Ci dzień i przybliżą Tajwan.',
+    feedback: 'Zgłoś błąd / sugestię / pomysł',
+    moreApps: 'Więcej aplikacji TaiOne ↗',
+    moreAppsAria: 'Więcej aplikacji TaiOne (otwiera nową kartę)',
+    checkUpdate: 'Sprawdź i zainstaluj aktualizacje',
+    checking: 'Sprawdzanie…',
+    latest: 'Masz już najnowszą wersję.',
+    updated: 'Zapisano aktualizację. Zastosuje się przy kolejnym otwarciu.',
+    updateFailed: 'Nie udało się zaktualizować. Spróbuj ponownie online.'
+  }
+};
+
+function matchLanguage(raw) {
+  if (!raw || typeof raw !== 'string') return null;
+  const norm = raw.trim().toLowerCase().replace(/_/g, '-');
+  if (!norm || norm === 'auto') return null;
+  if (norm === 'pl' || norm.startsWith('pl-')) return 'pl';
+  if (norm === 'en' || norm.startsWith('en-')) return 'en';
+  return null;
+}
+
+function detectLanguage(languages, fallbackLanguage) {
+  const first = Array.isArray(languages) && languages.length ? languages[0] : fallbackLanguage;
+  return matchLanguage(first) || 'en';
+}
+
+if (typeof module === 'object' && module.exports) {
+  module.exports = { messages, matchLanguage, detectLanguage };
+}
+</script>
+<script>
+'use strict';
+
+(() => {
+  const calc = window.PlTaxCalc;
+  const el = id => document.getElementById(id);
+
+  const STORAGE_KEY = 'pl-uop-vs-b2b.state.v1';
+  const LANG_KEY = 'pl-uop-vs-b2b.language';
+  const SCHEMA_VERSION = 1;
+
+  const language = el('language');
+  const dialog = document.querySelector('dialog');
+  const toast = el('toast');
+  const toastText = el('toastText');
+  const toastUndo = el('toastUndo');
+
+  let toastTimer = 0;
+  let undoSnapshot = null;
+  let activeTab = 'inputs';
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { choice ||= matchLanguage(localStorage.getItem('archive:pl-uop-vs-b2b:v001:' + LANG_KEY)); } catch {}
+
+  function showToast(message, undoState = null, durationMs = 2400) {
+    if (!toast) return;
+    clearTimeout(toastTimer);
+    undoSnapshot = undoState ? { ...undoState } : null;
+    toastText.textContent = String(message ?? '');
+    toastUndo.hidden = !undoSnapshot;
+    if (typeof toast.showPopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      try { toast.showPopover(); } catch {}
+    }
+    toast.classList.add('show');
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+      undoSnapshot = null;
+      if (typeof toast.hidePopover === 'function') {
+        try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      }
+    }, durationMs);
+  }
+
+  function defaultState() {
+    return calc.normalizeState({
+      taxYear: 2026,
+      compareMode: 'sameAmount',
+      monthlyGrossGr: 1500000,
+      b2bCostsGr: 0,
+      uopKup: 250,
+      b2bForm: 'ryczalt',
+      ryczaltRate: 12,
+      b2bZusTier: 'duzy',
+      b2bChorobowe: true,
+      uopPpk: false,
+      uopPit0: false,
+      uopKup50Pct: 0,
+      b2bVacationDays: 0
+    });
+  }
+
+  function loadState() {
+    const fromHash = calc.decodeShareHash(location.hash);
+    if (fromHash) return fromHash;
+    try {
+      const raw = localStorage.getItem('archive:pl-uop-vs-b2b:v001:' + STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          return calc.normalizeState(parsed);
+        }
+      }
+    } catch {}
+    return defaultState();
+  }
+
+  let state = loadState();
+
+  function saveState() {
+    try {
+      localStorage.setItem('archive:pl-uop-vs-b2b:v001:' + STORAGE_KEY, JSON.stringify({
+        schemaVersion: SCHEMA_VERSION,
+        ...state
+      }));
+    } catch {}
+  }
+
+  function currentLang() {
+    return choice || detectLanguage(navigator.languages, navigator.language);
+  }
+
+  function getStrings() {
+    return messages[currentLang()] || messages.en;
+  }
+
+  el('version').textContent = RELEASE;
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) {
+    language.add(new Option(text.name, code));
+  }
+
+  function translate() {
+    const code = currentLang();
+    const t = messages[code] || messages.en;
+    document.documentElement.lang = code;
+    document.documentElement.dir = 'ltr';
+    language.options[0].textContent = t.auto;
+    language.value = choice || 'auto';
+    for (const id of ['language', 'help', 'close']) {
+      const node = el(id);
+      if (node) node.setAttribute('aria-label', t[id]);
+    }
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (t[key] !== undefined) node.textContent = t[key];
+    }
+    const moreApps = el('moreApps');
+    if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+    const fb = el('feedback');
+    if (fb) {
+      const ver = typeof RELEASE === 'string' ? RELEASE : '';
+      const params = new URLSearchParams({ app: 'pl-uop-vs-b2b', v: ver, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+    render();
+  }
+
+  language.onchange = () => {
+    choice = matchLanguage(language.value);
+    try {
+      if (choice) localStorage.setItem('archive:pl-uop-vs-b2b:v001:' + LANG_KEY, choice);
+      else localStorage.removeItem('archive:pl-uop-vs-b2b:v001:' + LANG_KEY);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+  window.addEventListener('languagechange', () => {
+    if (!choice) translate();
+  });
+
+  el('help').onclick = () => dialog.showModal();
+
+  // Cross-year review warning banner (R130)
+  const lawWarning = el('lawWarning');
+  if (lawWarning) {
+    lawWarning.hidden = !calc.isLawReviewDue();
+  }
+
+  function syncControlsFromState(updateTextInputs = true) {
+    el('modeSameBtn').classList.toggle('is-selected', state.compareMode === 'sameAmount');
+    el('modeEmployerBtn').classList.toggle('is-selected', state.compareMode === 'employerCost');
+    el('amountLabel').dataset.text = state.compareMode === 'employerCost'
+      ? 'amountLabelEmployer'
+      : 'amountLabelSame';
+
+    if (updateTextInputs) {
+      el('amountInput').value = calc.formatInputPln(state.monthlyGrossGr);
+      el('b2bCostsInput').value = calc.formatInputPln(state.b2bCostsGr);
+    }
+
+    el('taxYearSelect').value = String(state.taxYear);
+    el('uopKupSelect').value = String(state.uopKup);
+    el('b2bFormSelect').value = state.b2bForm;
+    el('ryczaltRateSelect').value = String(state.ryczaltRate);
+    el('ryczaltRateWrap').hidden = state.b2bForm !== 'ryczalt';
+    el('b2bZusSelect').value = state.b2bZusTier;
+    el('b2bChoroboweCheck').checked = state.b2bChorobowe;
+    el('b2bChoroboweCheck').disabled = state.b2bZusTier === 'ulga';
+    el('uopPpkCheck').checked = state.uopPpk;
+    el('uopPit0Check').checked = state.uopPit0;
+    el('uopKup50Select').value = String(state.uopKup50Pct);
+    el('b2bVacationInput').value = String(state.b2bVacationDays);
+
+    for (const btn of document.querySelectorAll('.preset-btn')) {
+      const presetGr = Number(btn.dataset.preset) * 100;
+      btn.classList.toggle('is-active', presetGr === state.monthlyGrossGr);
+    }
+  }
+
+  function makeCell(text, cls = '') {
+    const td = document.createElement('td');
+    td.textContent = text;
+    if (cls) td.className = cls;
+    return td;
+  }
+
+  function formatSignedPln(diffGr, lang) {
+    if (diffGr > 0) return '+' + calc.formatPln(diffGr, lang);
+    if (diffGr < 0) return '−' + calc.formatPln(Math.abs(diffGr), lang);
+    return calc.formatPln(0, lang);
+  }
+
+  function render() {
+    const lang = currentLang();
+    const t = getStrings();
+    const res = calc.computeComparison(state);
+
+    el('amountLabel').textContent = t[state.compareMode === 'employerCost' ? 'amountLabelEmployer' : 'amountLabelSame'];
+
+    const absMonthDiff = calc.formatPln(Math.abs(res.monthlyDiffGr), lang);
+    const signedYearDiff = formatSignedPln(res.annualDiffGr, lang);
+    let headline = t.verdictTie;
+    if (res.winner === 'b2b') {
+      headline = t.verdictB2bWins.replace('{diff}', absMonthDiff);
+    } else if (res.winner === 'uop') {
+      headline = t.verdictUopWins.replace('{diff}', absMonthDiff);
+    }
+    const subline = t.verdictAnnualSub.replace('{diffYear}', signedYearDiff);
+
+    el('verdictHeadline').textContent = headline;
+    el('verdictSubline').textContent = subline;
+    el('verdictBanner').classList.toggle('is-uop-win', res.winner === 'uop');
+
+    el('mobileVerdict').textContent = headline;
+    el('mobileSub').textContent = `UoP ${calc.formatPln(res.uop.monthlyNet, lang, 0)} · B2B ${calc.formatPln(res.b2b.monthlyNet, lang, 0)}`;
+
+    const b2bLabel = state.b2bForm === 'ryczalt'
+      ? `B2B · ${t.formRyczaltShort} ${state.ryczaltRate}%`
+      : state.b2bForm === 'liniowy'
+        ? `B2B · ${t.formLiniowyShort}`
+        : `B2B · ${t.formSkalaShort}`;
+    el('b2bCardTitle').textContent = b2bLabel;
+
+    el('uopMonthlyNet').textContent = calc.formatPln(res.uop.monthlyNet, lang);
+    el('uopAnnualNet').textContent = calc.formatPln(res.uop.annualNet, lang);
+    el('uopEmployerCost').textContent = calc.formatPln(res.uop.monthlyEmployerCost, lang);
+    el('uopBurdenBadge').textContent = `${res.uop.effectiveBurdenPct.toFixed(1)}%`;
+
+    el('b2bMonthlyNet').textContent = calc.formatPln(res.b2b.monthlyNet, lang);
+    el('b2bAnnualNet').textContent = calc.formatPln(res.b2b.annualNet, lang);
+    el('b2bInvoiceDisplay').textContent = calc.formatPln(res.b2b.monthlyRevenue, lang);
+    el('b2bBurdenBadge').textContent = `${res.b2b.effectiveBurdenPct.toFixed(1)}%`;
+
+    // Flags row (thresholds & adjustments)
+    const flags = [];
+    if (res.uop.zusCapMonth) {
+      flags.push(t.note30xCap.replace('{m}', String(res.uop.zusCapMonth)));
+    }
+    if (res.uop.pit32Crossed || res.b2b.pit32Crossed) {
+      flags.push(t.notePit32);
+    }
+    if (res.b2b.healthTier) {
+      flags.push(t.noteRyczaltTier.replace('{tier}', t[res.b2b.healthTier]));
+    }
+    if (state.b2bVacationDays > 0) {
+      flags.push(t.noteVacation.replace('{d}', String(state.b2bVacationDays)));
+    }
+
+    const flagsRow = el('flagsRow');
+    flagsRow.textContent = '';
+    for (const msg of flags) {
+      const span = document.createElement('span');
+      span.className = 'flag-pill';
+      span.textContent = msg;
+      flagsRow.append(span);
+    }
+    flagsRow.hidden = flags.length === 0;
+
+    // Breakdown table
+    const tbody = el('breakdownBody');
+    tbody.textContent = '';
+    const rows = [
+      [t.rowGross, res.uop.monthlyGross, res.b2b.monthlyRevenue, res.b2b.annualRevenue - res.uop.annualGross, false],
+      [t.rowCosts, 0, res.b2b.monthlyCosts, res.b2b.annualCosts, false],
+      [t.rowZusSocial, res.uop.monthlyEmpZus, res.b2b.monthlyZusTotal, res.b2b.annualZusTotal - res.uop.annualEmpZus, false],
+      [t.rowHealth, res.uop.monthlyHealth, res.b2b.monthlyHealth, res.b2b.annualHealth - res.uop.annualHealth, false],
+      [t.rowPit, res.uop.monthlyPit, res.b2b.monthlyPit, res.b2b.annualPit - res.uop.annualPit, false],
+      ...(state.uopPpk ? [[t.rowPpk, res.uop.monthlyPpkEmp, 0, -res.uop.annualPpkEmp, false]] : []),
+      [t.rowNet, res.uop.monthlyNet, res.b2b.monthlyNet, res.annualDiffGr, true],
+      [t.rowEmployerCost, res.uop.monthlyEmployerCost, res.b2b.monthlyRevenue, res.b2b.annualRevenue - res.uop.annualEmployerCost, false]
+    ];
+
+    for (const [label, uopMo, b2bMo, diffYr, isTotal] of rows) {
+      const tr = document.createElement('tr');
+      if (isTotal) tr.className = 'is-total';
+      tr.append(makeCell(label));
+      tr.append(makeCell(calc.formatPln(uopMo, lang), 'num'));
+      tr.append(makeCell(calc.formatPln(b2bMo, lang), 'num'));
+      const diffCls = isTotal
+        ? (diffYr > 0 ? 'num pos' : diffYr < 0 ? 'num neg' : 'num')
+        : 'num';
+      tr.append(makeCell(formatSignedPln(diffYr, lang), diffCls));
+      tbody.append(tr);
+    }
+
+    // Regime comparison matrix
+    const mbody = el('matrixBody');
+    mbody.textContent = '';
+    for (const item of res.matrix) {
+      const tr = document.createElement('tr');
+      if (item.id === state.b2bForm) tr.className = 'is-selected-regime';
+      const regimeName = item.id === 'ryczalt'
+        ? `${t[item.labelKey]} ${item.rate}%`
+        : t[item.labelKey];
+      const diffMo = item.result.monthlyNet - res.uop.monthlyNet;
+      tr.append(makeCell(regimeName));
+      const netMoTd = makeCell('', 'num');
+      const netMoSpan = document.createElement('span');
+      netMoSpan.textContent = calc.formatPln(item.result.monthlyNet, lang);
+      const netYrSub = document.createElement('span');
+      netYrSub.className = 'sub-cell-yr';
+      netYrSub.textContent = `12m: ${calc.formatPln(item.result.annualNet, lang, 0)}`;
+      netMoTd.append(netMoSpan, netYrSub);
+      tr.append(netMoTd);
+      tr.append(makeCell(calc.formatPln(item.result.annualNet, lang), 'num col-hide-sm'));
+      tr.append(makeCell(formatSignedPln(diffMo, lang), diffMo > 0 ? 'num pos' : diffMo < 0 ? 'num neg' : 'num'));
+      tr.append(makeCell(`${item.result.effectiveBurdenPct.toFixed(1)}%`, 'num'));
+      mbody.append(tr);
+    }
+
+    const now = new Date();
+    el('printDate').textContent = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  }
+
+  function applyState(next, updateInputs = true) {
+    state = calc.normalizeState(next);
+    saveState();
+    syncControlsFromState(updateInputs);
+    render();
+  }
+
+  function setTab(tab) {
+    activeTab = tab === 'results' ? 'results' : 'inputs';
+    el('tabInputs').setAttribute('aria-selected', String(activeTab === 'inputs'));
+    el('tabResults').setAttribute('aria-selected', String(activeTab === 'results'));
+    el('panelInputs').classList.toggle('is-active', activeTab === 'inputs');
+    el('panelResults').classList.toggle('is-active', activeTab === 'results');
+    const stickyBar = el('mobileStickyBar');
+    if (stickyBar) stickyBar.hidden = activeTab === 'results';
+  }
+
+  el('tabInputs').onclick = () => setTab('inputs');
+  el('tabResults').onclick = () => setTab('results');
+  el('mobileJumpResults').onclick = () => setTab('results');
+
+  el('modeSameBtn').onclick = () => applyState({ ...state, compareMode: 'sameAmount' });
+  el('modeEmployerBtn').onclick = () => applyState({ ...state, compareMode: 'employerCost' });
+
+  el('amountInput').oninput = e => {
+    const gr = calc.parsePlnGrosze(e.target.value);
+    applyState({ ...state, monthlyGrossGr: gr }, false);
+  };
+  el('amountInput').onblur = () => {
+    el('amountInput').value = calc.formatInputPln(state.monthlyGrossGr);
+  };
+
+  for (const btn of document.querySelectorAll('.preset-btn')) {
+    btn.onclick = () => {
+      const gr = Number(btn.dataset.preset) * 100;
+      applyState({ ...state, monthlyGrossGr: gr }, true);
+    };
+  }
+
+  el('b2bCostsInput').oninput = e => {
+    const gr = calc.parsePlnGrosze(e.target.value, 200000000);
+    applyState({ ...state, b2bCostsGr: gr }, false);
+  };
+  el('b2bCostsInput').onblur = () => {
+    el('b2bCostsInput').value = calc.formatInputPln(state.b2bCostsGr);
+  };
+
+  el('taxYearSelect').onchange = e => applyState({ ...state, taxYear: Number(e.target.value) });
+  el('uopKupSelect').onchange = e => applyState({ ...state, uopKup: Number(e.target.value) });
+  el('b2bFormSelect').onchange = e => applyState({ ...state, b2bForm: e.target.value });
+  el('ryczaltRateSelect').onchange = e => applyState({ ...state, ryczaltRate: Number(e.target.value) });
+  el('b2bZusSelect').onchange = e => applyState({ ...state, b2bZusTier: e.target.value });
+  el('b2bChoroboweCheck').onchange = e => applyState({ ...state, b2bChorobowe: e.target.checked });
+  el('uopPpkCheck').onchange = e => applyState({ ...state, uopPpk: e.target.checked });
+  el('uopPit0Check').onchange = e => applyState({ ...state, uopPit0: e.target.checked });
+  el('uopKup50Select').onchange = e => applyState({ ...state, uopKup50Pct: Number(e.target.value) });
+  el('b2bVacationInput').oninput = e => applyState({ ...state, b2bVacationDays: Number(e.target.value) }, false);
+
+  el('loadSampleBtn').onclick = () => {
+    const prev = { ...state };
+    applyState(defaultState(), true);
+    showToast(getStrings().sampleLoaded, prev);
+  };
+
+  el('resetBtn').onclick = () => {
+    const prev = { ...state };
+    applyState(calc.normalizeState({
+      taxYear: 2026,
+      compareMode: 'sameAmount',
+      monthlyGrossGr: 1000000,
+      b2bCostsGr: 0,
+      uopKup: 250,
+      b2bForm: 'ryczalt',
+      ryczaltRate: 12,
+      b2bZusTier: 'duzy',
+      b2bChorobowe: true,
+      uopPpk: false,
+      uopPit0: false,
+      uopKup50Pct: 0,
+      b2bVacationDays: 0
+    }), true);
+    showToast(getStrings().resetDone, prev);
+  };
+
+  toastUndo.onclick = () => {
+    if (!undoSnapshot) return;
+    const restored = { ...undoSnapshot };
+    undoSnapshot = null;
+    clearTimeout(toastTimer);
+    toast.classList.remove('show');
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+    applyState(restored, true);
+  };
+
+  el('printBtn').onclick = () => {
+    window.print();
+  };
+
+  el('shareBtn').onclick = async () => {
+    const lang = currentLang();
+    const t = getStrings();
+    const res = calc.computeComparison(state);
+    const hash = calc.encodeShareHash(state);
+    const base = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const url = base ? base + hash : '';
+    const headline = el('verdictHeadline').textContent;
+    const line = `${t.appTitle} (${state.taxYear}): ${t.uopCardTitle} ${calc.formatPln(res.uop.monthlyNet, lang)} vs B2B ${calc.formatPln(res.b2b.monthlyNet, lang)} → ${headline}`;
+    const summary = url ? `${line}\n${url}` : line;
+
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title: document.title, text: line, url } : { title: document.title, text: line });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+
+  // Safe reload hook for site.js update checker
+  window.isSafeToReload = () => {
+    const active = document.activeElement;
+    return !(active && (active.tagName === 'INPUT' || active.tagName === 'SELECT'));
+  };
+
+  syncControlsFromState(true);
+  translate();
+})();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'pl-uop-vs-b2b-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
