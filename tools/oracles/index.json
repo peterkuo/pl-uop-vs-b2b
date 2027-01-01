@@ -1,0 +1,506 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "pl-uop-vs-b2b",
+  "cases": [
+    {
+      "id": "PL-UOP-2026-12000-FULL-YEAR",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "pl-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "https://www.podatki.gov.pl/pit/",
+        "https://www.zus.pl/baza-wiedzy/skladki-wskazniki-odsetki/skladki/wysokosc-skladek-na-ubezpieczenia-spoleczne"
+      ],
+      "input": {
+        "monthlyGross": "12000,00",
+        "b2bCosts": "0,00",
+        "compareMode": "sameAmount",
+        "uopKup": "250",
+        "b2bForm": "liniowy",
+        "ryczaltRate": "12",
+        "b2bZusTier": "duzy",
+        "b2bChorobowe": true,
+        "uopPpk": false,
+        "uopPit0": false,
+        "uopKup50Pct": "0",
+        "b2bVacationDays": "0"
+      },
+      "expected": {
+        "uopAnnualEmployerCost": "17349120",
+        "uopAnnualEmpZus": "1974240",
+        "uopAnnualHealth": "1118316",
+        "uopAnnualPit": "1120300",
+        "uopAnnualNet": "10187144",
+        "uopPit32Crossed": true
+      },
+      "derivation": [
+        "Employer ZUS = 12,000 * 20.48% = 2,457.60/mo -> Employer cost = 14,457.60/mo = 173,491.20/yr",
+        "Employee ZUS = 1,171.20 + 180.00 + 294.00 = 1,645.20/mo = 19,742.40/yr",
+        "Health = round(10,354.80 * 9%) = 931.93/mo = 11,183.16/yr",
+        "Full-year tax base = (10,354.80 - 250) * 12 = 121,257.60 -> 121,258 PLN (crosses 120k 32% bracket)",
+        "Annual PIT = 120,000 * 12% - 3,600 + 1,258 * 32% = 10,800 + 402.56 -> 11,203 PLN; Net = 101,871.44 PLN"
+      ]
+    },
+    {
+      "id": "PL-B2B-LINEAR-2026-200K-UNDER-CAP",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pl-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "https://www.podatki.gov.pl/pit/"
+      ],
+      "input": {
+        "monthlyGross": "15000,00",
+        "b2bCosts": "0,00",
+        "compareMode": "sameAmount",
+        "uopKup": "250",
+        "b2bForm": "liniowy",
+        "ryczaltRate": "12",
+        "b2bZusTier": "ulga",
+        "b2bChorobowe": true,
+        "uopPpk": false,
+        "uopPit0": false,
+        "uopKup50Pct": "0",
+        "b2bVacationDays": "0"
+      },
+      "expected": {
+        "b2bAnnualRevenue": "18000000",
+        "b2bAnnualHealth": "882000",
+        "b2bAnnualPit": "3252400",
+        "b2bAnnualNet": "13865600"
+      },
+      "derivation": [
+        "Annual income after ZUS (Ulga na start) = 15,000 * 12 = 180,000 PLN",
+        "Linear health = 180,000 * 4.9% = 8,820 PLN (<= 14,100 PLN cap)",
+        "PIT = round((180,000 - 8,820) * 19%) = round(32,524.20) = 32,524 PLN; Net = 138,656 PLN"
+      ]
+    },
+    {
+      "id": "PL-B2B-LINEAR-2026-400K-CAPPED",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "pl-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "https://www.podatki.gov.pl/pit/"
+      ],
+      "input": {
+        "monthlyGross": "35000,00",
+        "b2bCosts": "0,00",
+        "compareMode": "sameAmount",
+        "uopKup": "250",
+        "b2bForm": "liniowy",
+        "ryczaltRate": "12",
+        "b2bZusTier": "ulga",
+        "b2bChorobowe": true,
+        "uopPpk": false,
+        "uopPit0": false,
+        "uopKup50Pct": "0",
+        "b2bVacationDays": "0"
+      },
+      "expected": {
+        "b2bAnnualRevenue": "42000000",
+        "b2bAnnualHealth": "2058000",
+        "b2bAnnualPit": "7712100",
+        "b2bAnnualNet": "32229900"
+      },
+      "derivation": [
+        "Annual income after ZUS (Ulga na start) = 35,000 * 12 = 420,000 PLN",
+        "Linear health = 420,000 * 4.9% = 20,580 PLN (deduction capped at 14,100 PLN for 2026)",
+        "PIT = round((420,000 - 14,100) * 19%) = 77,121 PLN; Net = 322,299 PLN"
+      ]
+    },
+    {
+      "id": "PL-B2B-RYCZALT-2026-240K-TIER2",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "pl-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "https://www.podatki.gov.pl/pit/",
+        "https://www.zus.pl/baza-wiedzy/skladki-wskazniki-odsetki/skladki/wysokosc-skladek-na-ubezpieczenia-spoleczne"
+      ],
+      "input": {
+        "monthlyGross": "20000,00",
+        "b2bCosts": "0,00",
+        "compareMode": "sameAmount",
+        "uopKup": "250",
+        "b2bForm": "ryczalt",
+        "ryczaltRate": "12",
+        "b2bZusTier": "duzy",
+        "b2bChorobowe": false,
+        "uopPpk": false,
+        "uopPit0": false,
+        "uopKup50Pct": "0",
+        "b2bVacationDays": "0"
+      },
+      "expected": {
+        "b2bAnnualZusTotal": "2145948",
+        "b2bAnnualHealth": "996696",
+        "b2bAnnualPit": "2582600",
+        "b2bAnnualNet": "18274756"
+      },
+      "derivation": [
+        "Duży ZUS excl. sickness 2026 = (1,103.27 + 452.16 + 94.39 + 138.47) * 12 = 21,459.48 PLN",
+        "Revenue after ZUS = 240,000 - 21,459.48 = 218,540.52 PLN -> Ryczałt tier 2 health = 830.58 * 12 = 9,966.96 PLN",
+        "50% health deduction = 4,983.48 PLN; Tax base = round(213,557.04) = 213,557 PLN",
+        "Ryczałt 12% = round(25,626.84) = 25,627 PLN; Net = 182,946.56 PLN"
+      ]
+    },
+    {
+      "id": "PL-B2B-SCALE-VS-LINEAR-100K",
+      "kind": "comparison",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pl-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "https://www.podatki.gov.pl/pit/"
+      ],
+      "input": {
+        "monthlyGross": "9000,00",
+        "b2bCosts": "0,00",
+        "compareMode": "sameAmount",
+        "uopKup": "250",
+        "b2bForm": "skala",
+        "ryczaltRate": "12",
+        "b2bZusTier": "ulga",
+        "b2bChorobowe": true,
+        "uopPpk": false,
+        "uopPit0": false,
+        "uopKup50Pct": "0",
+        "b2bVacationDays": "0"
+      },
+      "expected": {
+        "skaTotalBurden": "1908000",
+        "linTotalBurden": "2480700"
+      },
+      "derivation": [
+        "Annual income after ZUS (Ulga) = 108,000 PLN",
+        "Scale: health 9% = 9,720 PLN, PIT = 108,000 * 12% - 3,600 = 9,360 PLN, burden = 19,080 PLN",
+        "Linear: health 4.9% = 5,292 PLN (> 5,190.48 floor), PIT = round(102,708 * 19%) = 19,515 PLN, burden = 24,807 PLN"
+      ]
+    },
+    {
+      "id": "PL-UOP-2026-30X-CAP-30K",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "pl-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "https://www.zus.pl/baza-wiedzy/skladki-wskazniki-odsetki/skladki/wysokosc-skladek-na-ubezpieczenia-spoleczne"
+      ],
+      "input": {
+        "monthlyGross": "30000,00",
+        "b2bCosts": "0,00",
+        "compareMode": "sameAmount",
+        "uopKup": "250",
+        "b2bForm": "ryczalt",
+        "ryczaltRate": "12",
+        "b2bZusTier": "duzy",
+        "b2bChorobowe": true,
+        "uopPpk": false,
+        "uopPit0": false,
+        "uopKup50Pct": "0",
+        "b2bVacationDays": "0"
+      },
+      "expected": {
+        "uopZusCapMonth": "10",
+        "uopPit32Crossed": true
+      },
+      "derivation": [
+        "2026 30x ZUS cap = 282,600 PLN; 282,600 / 30,000 = 9.42 -> crosses cap in month 10; annual tax base > 120,000 PLN"
+      ]
+    },
+    {
+      "id": "PL-2025-MIN-HEALTH-FLOOR",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "pl-2025",
+      "evaluationDate": "2025-06-01",
+      "sourceRefs": [
+        "https://www.zus.pl/baza-wiedzy/skladki-wskazniki-odsetki/skladki/wysokosc-skladek-na-ubezpieczenia-spoleczne"
+      ],
+      "input": {
+        "monthlyGross": "5000,00",
+        "b2bCosts": "0,00",
+        "compareMode": "sameAmount",
+        "uopKup": "250",
+        "b2bForm": "liniowy",
+        "ryczaltRate": "12",
+        "b2bZusTier": "ulga",
+        "b2bChorobowe": true,
+        "uopPpk": false,
+        "uopPit0": false,
+        "uopKup50Pct": "0",
+        "b2bVacationDays": "0"
+      },
+      "expected": {
+        "b2bAnnualHealth": "377952",
+        "b2bAnnualPit": "1068200",
+        "b2bAnnualNet": "4553848"
+      },
+      "derivation": [
+        "2025 transitional minimum health = 314.96 PLN/mo (75% of 9% * 4,666 PLN) = 3,779.52 PLN/yr > 60,000 * 4.9% = 2,940 PLN"
+      ]
+    },
+    {
+      "id": "PL-ZERO-INCOME-CONSERVATION",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pl-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "https://www.podatki.gov.pl/pit/"
+      ],
+      "input": {
+        "monthlyGross": "0,00",
+        "b2bCosts": "0,00",
+        "compareMode": "sameAmount",
+        "uopKup": "250",
+        "b2bForm": "ryczalt",
+        "ryczaltRate": "12",
+        "b2bZusTier": "ulga",
+        "b2bChorobowe": true,
+        "uopPpk": false,
+        "uopPit0": false,
+        "uopKup50Pct": "0",
+        "b2bVacationDays": "0"
+      },
+      "expected": {
+        "uopAnnualNet": "0",
+        "b2bAnnualNet": "-598020",
+        "uopZusCapMonth": "0",
+        "winner": "uop"
+      },
+      "derivation": [
+        "Zero gross and Ulga na start yield exact 0 PLN net/tax/ZUS with zero division errors"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "PL-AMOUNT-001: Non-negative PLN with Polish comma decimal, dot/space grouping, max 5,000,000.00 PLN",
+      "digits": 2,
+      "decimal": ",",
+      "group": ".",
+      "allowGrouping": true,
+      "allowSpaceGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "min": "0",
+      "max": "500000000",
+      "grouped": [
+        "1.234,56",
+        123456
+      ],
+      "extra": [
+        [
+          "1 234,56",
+          123456
+        ],
+        [
+          "15000,5",
+          1500050
+        ],
+        [
+          "123.45",
+          null
+        ],
+        [
+          "１２３",
+          12300
+        ],
+        [
+          "-50",
+          null
+        ],
+        [
+          "5000001,00",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "monthlyGrossField": {
+        "basis": "PL-FIELD-001: Invalid PLN gross retracts UoP annual net and recovers cleanly",
+        "field": "monthlyGross",
+        "outputId": "uopAnnualNet",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "12000,00",
+          10187144
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "100.5",
+            null
+          ],
+          [
+            "12,345",
+            null
+          ],
+          [
+            "5000001,00",
+            null
+          ],
+          [
+            "0,00",
+            0
+          ],
+          [
+            "12.000,00",
+            10187144
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "ryczaltHealthTier1To2": {
+        "basis": "PL-RYCZALT-TIER-60K: 2026 Ryczałt annual revenue after ZUS crossing 60,000 PLN threshold",
+        "field": "monthlyGross",
+        "outputId": "rycAnnualHealth",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "monthlyGross": "4999,99",
+            "b2bZusTier": "ulga",
+            "b2bForm": "ryczalt"
+          },
+          598020
+        ],
+        "at": [
+          {
+            "monthlyGross": "5000,00",
+            "b2bZusTier": "ulga",
+            "b2bForm": "ryczalt"
+          },
+          598020
+        ],
+        "after": [
+          {
+            "monthlyGross": "5000,01",
+            "b2bZusTier": "ulga",
+            "b2bForm": "ryczalt"
+          },
+          996696
+        ]
+      },
+      "skalaPit32Boundary": {
+        "basis": "PL-SKALA-120K: PIT 32% bracket crossover at 120,000 PLN/yr taxable base",
+        "field": "monthlyGross",
+        "outputId": "skaPit32Crossed",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "monthlyGross": "9999,00",
+            "b2bZusTier": "ulga",
+            "b2bForm": "skala"
+          },
+          false
+        ],
+        "at": [
+          {
+            "monthlyGross": "10000,00",
+            "b2bZusTier": "ulga",
+            "b2bForm": "skala"
+          },
+          false
+        ],
+        "after": [
+          {
+            "monthlyGross": "10001,00",
+            "b2bZusTier": "ulga",
+            "b2bForm": "skala"
+          },
+          true
+        ]
+      },
+      "zus30Cap2025Vs2026": {
+        "basis": "PL-30X-CAP-YEAR: 22,000 PLN/mo crosses 2025 cap (260,190) in month 12 but stays under 2026 cap (282,600)",
+        "field": "monthlyGross",
+        "outputId": "uopZusCapMonth",
+        "before": [
+          {
+            "monthlyGross": "22000,00",
+            "evaluationDate": "2025-06-01"
+          },
+          12
+        ],
+        "at": [
+          {
+            "monthlyGross": "22000,00",
+            "evaluationDate": "2026-06-01"
+          },
+          0
+        ],
+        "after": [
+          {
+            "monthlyGross": "30000,00",
+            "evaluationDate": "2026-06-01"
+          },
+          10
+        ]
+      }
+    },
+    "comparisons": {
+      "b2bRegimeLowestBurden": {
+        "basis": "PL-COMPARE-001: Compares Ryczałt, Liniowy, and Skala total statutory burdens across crossover scenarios",
+        "field": "monthlyGross",
+        "outputId": "b2bCompare",
+        "evaluationDate": "2026-06-01",
+        "quotes": [
+          {
+            "input": {
+              "monthlyGross": "8000,00",
+              "b2bZusTier": "ulga",
+              "ryczaltRate": "17",
+              "b2bCosts": "0,00"
+            },
+            "totals": [
+              2543996,
+              2244448,
+              1656000
+            ]
+          },
+          {
+            "input": {
+              "monthlyGross": "20000,00",
+              "b2bZusTier": "duzy",
+              "ryczaltRate": "12",
+              "b2bCosts": "0,00"
+            },
+            "totals": [
+              5871508,
+              7293619,
+              8444122
+            ]
+          },
+          {
+            "input": {
+              "monthlyGross": "40000,00",
+              "b2bZusTier": "duzy",
+              "ryczaltRate": "17",
+              "b2bCosts": "15000,00"
+            },
+            "totals": [
+              11748860,
+              8671719,
+              10904122
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

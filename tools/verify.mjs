@@ -457,3 +457,44 @@ test('calc.js integer grosze conservation and Polish 2025-2026 statutory boundar
   const round = calc.decodeShareHash(calc.encodeShareHash(orig));
   assert.deepEqual(round, orig);
 });
+
+test('calculator-kit single-engine adapter, lossless v1->v2 migration and rollback parity', () => {
+  assert.ok(calc.ENGINE_VERSION && calc.STORAGE_KEY === 'pl-uop-vs-b2b.state.v1');
+  assert.ok(existsSync('calc-kit.js') && existsSync('calc-descriptor.js'));
+  assert.ok(existsSync('tools/calculator-kit/descriptor.json') && existsSync('tools/oracles/index.json'));
+
+  // Lossless idempotent migration from legacy schemaVersion 1 state & rollback compatibility
+  const legacyV1 = {
+    schemaVersion: 1,
+    taxYear: 2025,
+    compareMode: 'employerCost',
+    monthlyGrossGr: 1950000,
+    b2bCostsGr: 150000,
+    uopKup: 300,
+    b2bForm: 'skala',
+    ryczaltRate: 15,
+    b2bZusTier: 'preferencyjny',
+    b2bChorobowe: false,
+    uopPpk: true,
+    uopPit0: true,
+    uopKup50Pct: 50,
+    b2bVacationDays: 18
+  };
+  const v2 = calc.migrateState(legacyV1);
+  assert.equal(v2.schemaVersion, 2);
+  const v2Again = calc.migrateState(v2);
+  assert.deepEqual(v2Again, v2);
+  // Simulated rollback: v1 normalizer reads v2 payload with zero field loss
+  const { schemaVersion: _sv, ...expectedCore } = legacyV1;
+  assert.deepEqual(calc.normalizeState(v2), expectedCore);
+  assert.equal(calc.migrateState(null), null);
+  assert.equal(calc.migrateState([]), null);
+
+  // Single-engine compareComparison exposes deterministic b2bCompare & rejects invalid raw input
+  const cmp = calc.computeComparison({ taxYear: 2026, monthlyGrossGr: 2000000, b2bZusTier: 'duzy', ryczaltRate: 12 });
+  assert.equal(cmp.ruleSetId, 'pl-2026');
+  assert.equal(cmp.b2bCompare.winnerIds[0], 'ryczalt');
+  const bad = calc.evaluateRaw({ monthlyGross: '123.45' }, { evaluationDate: '2026-06-01' });
+  assert.equal(bad.actionsAllowed, false);
+  assert.equal(bad.errorField, 'monthlyGross');
+});

@@ -813,6 +813,24 @@ dialog footer {
   padding-top: 10px;
   font-size: 0.88rem;
 }
+.help-share-row {
+  margin: 0 0 10px;
+}
+.help-share-app {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.help-share-app:active { filter: brightness(0.95); }
 .footer-links {
   display: flex;
   flex-direction: column;
@@ -877,12 +895,14 @@ dialog footer {
   margin: 14mm;
 }
 @media print {
+  [hidden] {
+    display: none !important;
+  }
   body {
     background: #fff;
     padding: 0;
     color: #000;
   }
-  [hidden]:not(.panel),
   .app-header, .mobile-sticky-bar, .tabs, .left-col, .no-print, dialog, #toast {
     display: none !important;
   }

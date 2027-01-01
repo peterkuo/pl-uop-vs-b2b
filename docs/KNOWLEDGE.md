@@ -42,4 +42,9 @@
 
 ## 📥 第四層：近期討論收件區（待壓縮）
 
-- （本輪里程碑已完成壓縮整理）
+- `2027-01-01`｜**A 軌 `calculator-kit` 同位取代（`v003`）踩坑備忘**｜
+  1. **常數月薪 12 個月 DAG 壓縮**：`descriptor.json` 上限 `maxNodes: 500, maxDagDepth: 32`。改採平行月節點（以 `(m-1)*mGross` 取代跨月串行）＋ `round.clamp` 夾限＋ `agg.sum` 併項，並以 `logic.if(nePos, baz, 0)` 攔截「`uopPit0=true` 且 `uopPpk=true` 且 `nonExemptGross=0` 時誤耗 50% KUP 年度額度」邊界，最終壓在 `477` 節點、深度 `≤ 31` 且 1,300 組三方對拍零未決差異。
+  2. **`privacy-share-leak`（R276）與匿名 `#fragment` 分享**：當既有 App 依 R053 保留 `#shareBtn` 匿名參數連結時，`descriptor.json` 須誠實宣告 `privacy.share: "allowlist"` 與白名單欄位（禁用 `share: "none"`）。
+  3. **負淨額 `-0.5` grosz 捨入差異**：極端低薪＋Duży ZUS 使 `b2bAnnualNet < 0` 且餘 `-6` grosz 時，舊版 JS `Math.round(-0.5)` 朝 `+∞` 捨入，新版 `calculator-kit` `HALF_UP` 對稱遠離零（更符合一般會計四捨五入），屬 `0.01 zł` 改善。
+  4. **整合 `origin/main` 驚險攔截**：`origin/main` 提前推入 `dfa57f8`（`#helpShareApp` 內含被禁用的 `window.prompt()`）與 `a173aee`（`v002`），rebase 合併並進版 `v003`，同時改用 toast 安全複製 fallback 通過 `stability-lint --strict` 0/0。
+  5. **`LAW-SPEC.md` `reviewDue` 差異留痕**：`LAW-SPEC.md` 寫 `2027-01-15`，既有 `calc.js`／`verify.mjs` 為 `2027-01-01`；換代不自動順延，維持 `2027-01-01` 待跨年法規覆核。

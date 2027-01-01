@@ -1,96 +1,91 @@
 'use strict';
 
+// Single-engine UMD adapter backed directly by CalculatorKit + CalculatorDescriptor.
+// Zero duplicated statutory formulas: all tax, ZUS, health, and 12-month cap calculations
+// run inside the deterministic BigInt DAG engine (calc-kit.js + calc-descriptor.js).
 (function (root, factory) {
-  const api = factory();
+  const api = factory(root);
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.PlTaxCalc = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
-  /**
-   * Standard machine-readable regulatory metadata (R130).
-   */
+})(typeof globalThis !== 'undefined' ? globalThis : this, root => {
+  const CK = (typeof module === 'object' && module.exports)
+    ? require('./calc-kit.js')
+    : root.CalculatorKit;
+  const DESC = (typeof module === 'object' && module.exports)
+    ? require('./calc-descriptor.js')
+    : root.CalculatorDescriptor;
+
+  if (!CK || !DESC) {
+    throw new Error('pl-uop-vs-b2b: calc-kit.js and calc-descriptor.js must load before calc.js');
+  }
+
+  const engine = CK.createCalculatorEngine(DESC);
+
   const LAW_META = Object.freeze({
-    region: 'PL',
-    taxYear: '2025-2026',
-    effectiveFrom: '2026-01-01',
-    reviewDue: '2027-01-01',
-    authority: 'Ministerstwo Finansów, ZUS, GUS (Polska)',
-    officialUrl: 'https://www.podatki.gov.pl/'
+    region: DESC.LAW_META.region,
+    taxYear: DESC.LAW_META.taxYear,
+    effectiveFrom: DESC.LAW_META.effectiveFrom,
+    reviewDue: DESC.LAW_META.reviewDue,
+    authority: DESC.LAW_META.authority,
+    officialUrl: DESC.LAW_META.officialUrl
   });
 
-  // All monetary amounts are stored in integer grosze (1 PLN = 100 gr).
+  function buildYearParam(year, raw) {
+    const t = raw.ryczaltHealthTiers;
+    return Object.freeze({
+      year,
+      minWageGr: Number(raw.minWageGr),
+      zus30LimitGr: Number(raw.zus30LimitGr),
+      minHealthGr: Number(raw.minHealthGr),
+      liniowyHealthDeductCapGr: Number(raw.liniowyHealthDeductCapGr),
+      ryczaltHealthMonthlyGr: Object.freeze({
+        upTo60k: Number(t[0].monthlyGr),
+        to300k: Number(t[1].monthlyGr),
+        over300k: Number(t[2].monthlyGr)
+      }),
+      zusMonthlyGr: Object.freeze({
+        ulga: Object.freeze({
+          spoleczne: Number(raw.zusMonthly.ulga.baseSpoleczne),
+          chorobowa: Number(raw.zusMonthly.ulga.chorobowa),
+          fp: Number(raw.zusMonthly.ulga.fp)
+        }),
+        preferencyjny: Object.freeze({
+          spoleczne: Number(raw.zusMonthly.preferencyjny.baseSpoleczne),
+          chorobowa: Number(raw.zusMonthly.preferencyjny.chorobowa),
+          fp: Number(raw.zusMonthly.preferencyjny.fp)
+        }),
+        duzy: Object.freeze({
+          spoleczne: Number(raw.zusMonthly.duzy.baseSpoleczne),
+          chorobowa: Number(raw.zusMonthly.duzy.chorobowa),
+          fp: Number(raw.zusMonthly.duzy.fp)
+        })
+      })
+    });
+  }
+
   const YEAR_PARAMS = Object.freeze({
-    2026: Object.freeze({
-      year: 2026,
-      minWageGr: 480600,
-      zus30LimitGr: 28260000,
-      avgWageQ4Gr: 922864,
-      duzyZusBaseGr: 565200,
-      prefZusBaseGr: 144180,
-      minHealthGr: 43254,
-      liniowyHealthDeductCapGr: 1410000,
-      ryczaltHealthMonthlyGr: Object.freeze({
-        upTo60k: 49835,
-        to300k: 83058,
-        over300k: 149504
-      }),
-      duzyZusMonthlyGr: Object.freeze({
-        emerytalna: 110327,
-        rentowa: 45216,
-        wypadkowa: 9439,
-        chorobowa: 13847,
-        fp: 13847
-      }),
-      prefZusMonthlyGr: Object.freeze({
-        emerytalna: 28144,
-        rentowa: 11534,
-        wypadkowa: 2408,
-        chorobowa: 3532,
-        fp: 0
-      })
-    }),
-    2025: Object.freeze({
-      year: 2025,
-      minWageGr: 466600,
-      zus30LimitGr: 26019000,
-      avgWageQ4Gr: 854918,
-      duzyZusBaseGr: 520380,
-      prefZusBaseGr: 139980,
-      minHealthGr: 31496,
-      liniowyHealthDeductCapGr: 1290000,
-      ryczaltHealthMonthlyGr: Object.freeze({
-        upTo60k: 46166,
-        to300k: 76943,
-        over300k: 138497
-      }),
-      duzyZusMonthlyGr: Object.freeze({
-        emerytalna: 101578,
-        rentowa: 41630,
-        wypadkowa: 8690,
-        chorobowa: 12749,
-        fp: 12749
-      }),
-      prefZusMonthlyGr: Object.freeze({
-        emerytalna: 27324,
-        rentowa: 11198,
-        wypadkowa: 2338,
-        chorobowa: 3430,
-        fp: 0
-      })
-    })
+    2026: buildYearParam(2026, DESC.params.pl2026),
+    2025: buildYearParam(2025, DESC.params.pl2025)
   });
 
+  const P26 = DESC.params.pl2026;
   const PIT_CONSTANTS = Object.freeze({
-    skalaThresholdGr: 12000000,       // 120,000.00 PLN
-    skalaReducingAnnualGr: 360000,    // 3,600.00 PLN (12% of 30,000 PLN tax-free allowance)
-    pit0LimitAnnualGr: 8552800,       // 85,528.00 PLN (Ulga dla młodych <26)
-    kup50LimitAnnualGr: 12000000,     // 120,000.00 PLN annual cap for 50% KUP
-    solidarityThresholdGr: 100000000, // 1,000,000.00 PLN (4% Danina solidarnościowa)
-    ryczaltTier1Gr: 6000000,          // 60,000.00 PLN
-    ryczaltTier2Gr: 30000000,         // 300,000.00 PLN
+    skalaThresholdGr: Number(P26.skalaThresholdGr),
+    skalaReducingAnnualGr: Number(P26.skalaReducingAnnualGr),
+    pit0LimitAnnualGr: Number(P26.pit0LimitAnnualGr),
+    kup50LimitAnnualGr: Number(P26.kup50LimitAnnualGr),
+    solidarityThresholdGr: Number(P26.solidarityThresholdGr),
+    ryczaltTier1Gr: Number(P26.ryczaltHealthTiers[0].max),
+    ryczaltTier2Gr: Number(P26.ryczaltHealthTiers[1].max),
     workingDaysPerYear: 252
   });
 
-  const RYCZALT_RATES = Object.freeze([8.5, 12, 14, 15, 17]);
+  const RYCZALT_RATES = Object.freeze(
+    DESC.inputs.find(i => i.id === 'ryczaltRate').options.map(Number)
+  );
+
+  const STORAGE_KEY = 'pl-uop-vs-b2b.state.v1';
+  const SCHEMA_VERSION = 2;
 
   function parseIsoDateUtc(iso) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso ?? '').trim());
@@ -98,9 +93,6 @@
     return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
   }
 
-  /**
-   * Checks whether current UTC date has passed LAW_META.reviewDue (R130).
-   */
   function isLawReviewDue(nowMs = Date.now()) {
     const dueUtc = parseIsoDateUtc(LAW_META.reviewDue);
     if (!Number.isFinite(dueUtc)) return false;
@@ -109,9 +101,6 @@
     return todayUtc > dueUtc;
   }
 
-  /**
-   * Parses a user-entered PLN amount into non-negative integer grosze.
-   */
   function parsePlnGrosze(raw, maxGr = 500000000) {
     if (typeof raw === 'number') {
       if (!Number.isFinite(raw) || raw < 0) return 0;
@@ -134,8 +123,11 @@
     return Math.min(maxGr, Math.round(val * 100));
   }
 
-  function roundPlnGrosze(grosze) {
-    return Math.round(Math.max(0, grosze) / 100) * 100;
+  function groszeToEngineMoney(grosze) {
+    const safe = Math.max(0, Math.round(Number.isFinite(grosze) ? grosze : 0));
+    const whole = Math.floor(safe / 100);
+    const frac = String(safe % 100).padStart(2, '0');
+    return `${whole},${frac}`;
   }
 
   function formatPln(grosze, lang = 'pl', decimals = 2) {
@@ -169,7 +161,7 @@
     const compareMode = raw.compareMode === 'employerCost' ? 'employerCost' : 'sameAmount';
     const monthlyGrossGr = parsePlnGrosze(raw.monthlyGrossGr !== undefined ? raw.monthlyGrossGr / 100 : 15000);
     const b2bCostsGr = parsePlnGrosze(raw.b2bCostsGr !== undefined ? raw.b2bCostsGr / 100 : 0, 200000000);
-    const uopKup = raw.uopKup === 300 ? 300 : 250;
+    const uopKup = raw.uopKup === 300 || raw.uopKup === '300' ? 300 : 250;
     const b2bForm = ['ryczalt', 'liniowy', 'skala'].includes(raw.b2bForm) ? raw.b2bForm : 'ryczalt';
     const ryczaltRate = RYCZALT_RATES.includes(Number(raw.ryczaltRate)) ? Number(raw.ryczaltRate) : 12;
     const b2bZusTier = ['ulga', 'preferencyjny', 'duzy'].includes(raw.b2bZusTier) ? raw.b2bZusTier : 'duzy';
@@ -196,251 +188,173 @@
     };
   }
 
-  function computeSkalaAnnualPit(taxBaseGr) {
-    const roundedBaseGr = roundPlnGrosze(taxBaseGr);
-    let pitGr = 0;
-    if (roundedBaseGr <= PIT_CONSTANTS.skalaThresholdGr) {
-      pitGr = Math.max(0, Math.round(roundedBaseGr * 12 / 100) - PIT_CONSTANTS.skalaReducingAnnualGr);
-    } else {
-      const firstBracket = Math.round(PIT_CONSTANTS.skalaThresholdGr * 12 / 100) - PIT_CONSTANTS.skalaReducingAnnualGr;
-      const excess = roundedBaseGr - PIT_CONSTANTS.skalaThresholdGr;
-      pitGr = firstBracket + Math.round(excess * 32 / 100);
-    }
-    if (roundedBaseGr > PIT_CONSTANTS.solidarityThresholdGr) {
-      pitGr += Math.round((roundedBaseGr - PIT_CONSTANTS.solidarityThresholdGr) * 4 / 100);
-    }
-    return roundPlnGrosze(pitGr);
-  }
-
   /**
-   * Computes exact 12-month UoP breakdown in integer grosze.
-   * Invariant: annualNet + annualEmpZus + annualHealth + annualPit + annualPpkEmp === annualGross.
+   * Lossless idempotent migration from legacy schemaVersion 1 (or untagged) state.
+   * Preserves the exact pl-uop-vs-b2b.state.v1 storage key for safe rollback.
    */
-  function computeUop(state, params) {
-    const mGross = Math.max(0, state.monthlyGrossGr);
-    let cumGrossForCap = 0;
-    let cumPit0Used = 0;
-    let cumKup50Used = 0;
-
-    let annualGross = 0;
-    let annualEmpZus = 0;
-    let annualErZus = 0;
-    let annualHealth = 0;
-    let annualPpkEmp = 0;
-    let annualPpkEr = 0;
-    let annualTaxBase = 0;
-    let zusCapMonth = null;
-
-    for (let m = 1; m <= 12; m++) {
-      const remainingCap = Math.max(0, params.zus30LimitGr - cumGrossForCap);
-      const capBase = Math.min(mGross, remainingCap);
-      if (zusCapMonth === null && cumGrossForCap + mGross > params.zus30LimitGr) {
-        zusCapMonth = m;
-      }
-      cumGrossForCap += mGross;
-
-      const empEmeryt = Math.round(capBase * 976 / 10000);
-      const empRent = Math.round(capBase * 150 / 10000);
-      const empChor = Math.round(mGross * 245 / 10000);
-      const empZus = empEmeryt + empRent + empChor;
-
-      const erEmeryt = Math.round(capBase * 976 / 10000);
-      const erRent = Math.round(capBase * 650 / 10000);
-      const erWyp = Math.round(mGross * 167 / 10000);
-      const erFp = Math.round(mGross * 245 / 10000);
-      const erFgsp = Math.round(mGross * 10 / 10000);
-      const erZus = erEmeryt + erRent + erWyp + erFp + erFgsp;
-
-      const ppkEmp = state.uopPpk ? Math.round(mGross * 200 / 10000) : 0;
-      const ppkEr = state.uopPpk ? Math.round(mGross * 150 / 10000) : 0;
-
-      const healthBase = Math.max(0, mGross - empZus);
-      const health = Math.round(healthBase * 900 / 10000);
-
-      const pit0Rem = state.uopPit0 ? Math.max(0, PIT_CONSTANTS.pit0LimitAnnualGr - cumPit0Used) : 0;
-      const exemptGross = Math.min(mGross, pit0Rem);
-      cumPit0Used += exemptGross;
-
-      const nonExemptGross = mGross - exemptGross;
-      const taxableGross = nonExemptGross + ppkEr;
-      const deductibleZus = mGross > 0 ? Math.round(empZus * nonExemptGross / mGross) : 0;
-      const baseAfterZus = Math.max(0, taxableGross - deductibleZus);
-
-      let kup = 0;
-      if (nonExemptGross > 0) {
-        if (state.uopKup50Pct > 0) {
-          const creativeBase = Math.round(baseAfterZus * state.uopKup50Pct / 100);
-          const rawKup50 = Math.round(creativeBase * 50 / 100);
-          const kup50 = Math.min(rawKup50, Math.max(0, PIT_CONSTANTS.kup50LimitAnnualGr - cumKup50Used));
-          cumKup50Used += kup50;
-          const stdKup = state.uopKup === 300 ? 30000 : 25000;
-          kup = Math.min(baseAfterZus, kup50 + stdKup);
-        } else {
-          kup = Math.min(baseAfterZus, state.uopKup === 300 ? 30000 : 25000);
-        }
-      }
-
-      const mTaxBase = Math.max(0, baseAfterZus - kup);
-      annualGross += mGross;
-      annualEmpZus += empZus;
-      annualErZus += erZus;
-      annualHealth += health;
-      annualPpkEmp += ppkEmp;
-      annualPpkEr += ppkEr;
-      annualTaxBase += mTaxBase;
-    }
-
-    const annualPit = computeSkalaAnnualPit(annualTaxBase);
-    const annualNet = annualGross - annualEmpZus - annualHealth - annualPit - annualPpkEmp;
-    const annualEmployerCost = annualGross + annualErZus + annualPpkEr;
-    const pit32Crossed = roundPlnGrosze(annualTaxBase) > PIT_CONSTANTS.skalaThresholdGr;
-
+  function migrateState(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const normalized = normalizeState(raw);
     return {
-      annualGross,
-      annualEmpZus,
-      annualErZus,
-      annualHealth,
-      annualPit,
-      annualPpkEmp,
-      annualPpkEr,
-      annualNet,
-      annualEmployerCost,
-      annualTaxBase,
-      monthlyGross: Math.round(annualGross / 12),
-      monthlyEmpZus: Math.round(annualEmpZus / 12),
-      monthlyErZus: Math.round(annualErZus / 12),
-      monthlyHealth: Math.round(annualHealth / 12),
-      monthlyPit: Math.round(annualPit / 12),
-      monthlyPpkEmp: Math.round(annualPpkEmp / 12),
-      monthlyNet: Math.round(annualNet / 12),
-      monthlyEmployerCost: Math.round(annualEmployerCost / 12),
-      effectiveBurdenPct: annualEmployerCost > 0
-        ? Math.round((annualEmployerCost - annualNet) * 1000 / annualEmployerCost) / 10
-        : 0,
-      effectiveNetOfGrossPct: annualGross > 0
-        ? Math.round(annualNet * 1000 / annualGross) / 10
-        : 0,
-      zusCapMonth,
-      pit32Crossed
+      schemaVersion: SCHEMA_VERSION,
+      ...normalized
     };
   }
 
-  function getB2bMonthlyZus(tier, chorobowe, params) {
-    if (tier === 'ulga') {
-      return { spoleczne: 0, fp: 0, total: 0 };
-    }
-    const table = tier === 'preferencyjny' ? params.prefZusMonthlyGr : params.duzyZusMonthlyGr;
-    const spoleczne = table.emerytalna + table.rentowa + table.wypadkowa + (chorobowe ? table.chorobowa : 0);
-    const fp = table.fp;
-    return { spoleczne, fp, total: spoleczne + fp };
+  function toEngineInput(state, overrideGrossGr = null, overrideMode = null, overrideForm = null, overrideRate = null) {
+    return {
+      monthlyGross: groszeToEngineMoney(overrideGrossGr !== null ? overrideGrossGr : state.monthlyGrossGr),
+      b2bCosts: groszeToEngineMoney(state.b2bCostsGr),
+      compareMode: overrideMode || state.compareMode,
+      uopKup: String(state.uopKup),
+      b2bForm: overrideForm || state.b2bForm,
+      ryczaltRate: String(overrideRate !== null ? overrideRate : state.ryczaltRate),
+      b2bZusTier: state.b2bZusTier,
+      b2bChorobowe: Boolean(state.b2bChorobowe),
+      uopPpk: Boolean(state.uopPpk),
+      uopPit0: Boolean(state.uopPit0),
+      uopKup50Pct: String(state.uopKup50Pct),
+      b2bVacationDays: String(state.b2bVacationDays)
+    };
   }
 
-  /**
-   * Computes exact 12-month B2B breakdown for a given tax form in integer grosze.
-   * Invariant: annualNet + annualCosts + annualZusTotal + annualHealth + annualPit === annualRevenue.
-   */
-  function computeB2bForForm(form, ryczaltRate, monthlyInvoiceGr, state, params) {
-    const nominalAnnualRevenue = Math.max(0, monthlyInvoiceGr) * 12;
-    const workFactorNumerator = PIT_CONSTANTS.workingDaysPerYear - state.b2bVacationDays;
-    const annualRevenue = state.b2bVacationDays > 0
-      ? Math.round(nominalAnnualRevenue * workFactorNumerator / PIT_CONSTANTS.workingDaysPerYear)
-      : nominalAnnualRevenue;
-    const annualCosts = Math.min(annualRevenue, Math.max(0, state.b2bCostsGr) * 12);
+  function evalDateForYear(year) {
+    return year === 2025 ? '2025-06-01' : '2026-06-01';
+  }
 
-    const zusMo = getB2bMonthlyZus(state.b2bZusTier, state.b2bChorobowe, params);
-    const annualZusSpoleczne = zusMo.spoleczne * 12;
-    const annualFp = zusMo.fp * 12;
-    const annualZusTotal = annualZusSpoleczne + annualFp;
+  function mapUop(o, state) {
+    const capMonth = Number(o.uopZusCapMonth);
+    return {
+      annualGross: Number(o.uopAnnualGross),
+      annualEmpZus: Number(o.uopAnnualEmpZus),
+      annualErZus: Number(o.uopAnnualErZus),
+      annualHealth: Number(o.uopAnnualHealth),
+      annualPit: Number(o.uopAnnualPit),
+      annualPpkEmp: Number(o.uopAnnualPpkEmp),
+      annualPpkEr: Number(o.uopAnnualPpkEr),
+      annualNet: Number(o.uopAnnualNet),
+      annualEmployerCost: Number(o.uopAnnualEmployerCost),
+      annualTaxBase: Number(o.uopAnnualTaxBase),
+      monthlyGross: Math.max(0, state.monthlyGrossGr),
+      monthlyEmpZus: Number(o.uopMonthlyEmpZus),
+      monthlyErZus: Number(o.uopMonthlyErZus),
+      monthlyHealth: Number(o.uopMonthlyHealth),
+      monthlyPit: Number(o.uopMonthlyPit),
+      monthlyPpkEmp: Number(o.uopMonthlyPpkEmp),
+      monthlyNet: Number(o.uopMonthlyNet),
+      monthlyEmployerCost: Number(o.uopMonthlyEmployerCost),
+      effectiveBurdenPct: Number(o.uopBurdenPctX10) / 10,
+      effectiveNetOfGrossPct: Number(o.uopNetGrossX10) / 10,
+      zusCapMonth: capMonth > 0 ? capMonth : null,
+      pit32Crossed: Boolean(o.uopPit32Crossed)
+    };
+  }
 
-    let annualHealth = 0;
-    let annualPit = 0;
-    let healthTier = null;
-    let pit32Crossed = false;
-
-    if (form === 'ryczalt') {
-      const revenueAfterZus = Math.max(0, annualRevenue - annualZusSpoleczne);
-      let monthlyHealth = params.ryczaltHealthMonthlyGr.upTo60k;
-      healthTier = 'tier1';
-      if (revenueAfterZus > PIT_CONSTANTS.ryczaltTier2Gr) {
-        monthlyHealth = params.ryczaltHealthMonthlyGr.over300k;
-        healthTier = 'tier3';
-      } else if (revenueAfterZus > PIT_CONSTANTS.ryczaltTier1Gr) {
-        monthlyHealth = params.ryczaltHealthMonthlyGr.to300k;
-        healthTier = 'tier2';
-      }
-      annualHealth = monthlyHealth * 12;
-      const healthDeduct = Math.round(annualHealth / 2);
-      const taxBaseGr = roundPlnGrosze(Math.max(0, annualRevenue - annualZusSpoleczne - healthDeduct));
-      const rateBps = Math.round(ryczaltRate * 100);
-      annualPit = roundPlnGrosze(Math.round(taxBaseGr * rateBps / 10000));
-    } else if (form === 'liniowy') {
-      const incomeBeforeHealth = Math.max(0, annualRevenue - annualCosts - annualZusTotal);
-      annualHealth = Math.max(params.minHealthGr * 12, Math.round(incomeBeforeHealth * 490 / 10000));
-      const healthDeduct = Math.min(annualHealth, params.liniowyHealthDeductCapGr);
-      const taxBaseGr = roundPlnGrosze(Math.max(0, incomeBeforeHealth - healthDeduct));
-      let rawPit = Math.round(taxBaseGr * 1900 / 10000);
-      if (taxBaseGr > PIT_CONSTANTS.solidarityThresholdGr) {
-        rawPit += Math.round((taxBaseGr - PIT_CONSTANTS.solidarityThresholdGr) * 4 / 100);
-      }
-      annualPit = roundPlnGrosze(rawPit);
-    } else {
-      const incomeBeforeHealth = Math.max(0, annualRevenue - annualCosts - annualZusTotal);
-      annualHealth = Math.max(params.minHealthGr * 12, Math.round(incomeBeforeHealth * 900 / 10000));
-      const taxBaseGr = roundPlnGrosze(incomeBeforeHealth);
-      annualPit = computeSkalaAnnualPit(taxBaseGr);
-      pit32Crossed = taxBaseGr > PIT_CONSTANTS.skalaThresholdGr;
-    }
-
-    const annualNet = annualRevenue - annualCosts - annualZusTotal - annualHealth - annualPit;
-    const totalTaxesAndZus = annualZusTotal + annualHealth + annualPit;
-
+  function mapB2bSelected(o, form, ryczaltRate) {
+    const tier = String(o.b2bHealthTier);
     return {
       form,
       ryczaltRate,
-      annualRevenue,
-      nominalAnnualRevenue,
-      annualCosts,
-      annualZusSpoleczne,
-      annualFp,
-      annualZusTotal,
-      annualHealth,
-      annualPit,
-      annualNet,
-      monthlyRevenue: Math.round(annualRevenue / 12),
-      monthlyCosts: Math.round(annualCosts / 12),
-      monthlyZusTotal: Math.round(annualZusTotal / 12),
-      monthlyHealth: Math.round(annualHealth / 12),
-      monthlyPit: Math.round(annualPit / 12),
-      monthlyNet: Math.round(annualNet / 12),
-      effectiveBurdenPct: annualRevenue > 0
-        ? Math.round(totalTaxesAndZus * 1000 / annualRevenue) / 10
-        : 0,
-      healthTier,
-      pit32Crossed
+      annualRevenue: Number(o.b2bAnnualRevenue),
+      nominalAnnualRevenue: Number(o.b2bNominalAnnualRev),
+      annualCosts: Number(o.b2bAnnualCosts),
+      annualZusSpoleczne: Number(o.b2bAnnualZusSpoleczne),
+      annualFp: Number(o.b2bAnnualFp),
+      annualZusTotal: Number(o.b2bAnnualZusTotal),
+      annualHealth: Number(o.b2bAnnualHealth),
+      annualPit: Number(o.b2bAnnualPit),
+      annualNet: Number(o.b2bAnnualNet),
+      monthlyRevenue: Number(o.b2bMonthlyRevenue),
+      monthlyCosts: Number(o.b2bMonthlyCosts),
+      monthlyZusTotal: Number(o.b2bMonthlyZusTotal),
+      monthlyHealth: Number(o.b2bMonthlyHealth),
+      monthlyPit: Number(o.b2bMonthlyPit),
+      monthlyNet: Number(o.b2bMonthlyNet),
+      effectiveBurdenPct: Number(o.b2bBurdenPctX10) / 10,
+      healthTier: tier === 'none' ? null : tier,
+      pit32Crossed: Boolean(o.b2bPit32Crossed)
     };
   }
 
-  /**
-   * Computes full comparison between UoP and selected B2B regime + 3-regime matrix.
-   */
+  function mapB2bMatrixItem(o, form, ryczaltRate, health, pit, net, monthlyNet, burdenX10, tier, pit32) {
+    return {
+      form,
+      ryczaltRate,
+      annualRevenue: Number(o.b2bAnnualRevenue),
+      nominalAnnualRevenue: Number(o.b2bNominalAnnualRev),
+      annualCosts: Number(o.b2bAnnualCosts),
+      annualZusSpoleczne: Number(o.b2bAnnualZusSpoleczne),
+      annualFp: Number(o.b2bAnnualFp),
+      annualZusTotal: Number(o.b2bAnnualZusTotal),
+      annualHealth: Number(health),
+      annualPit: Number(pit),
+      annualNet: Number(net),
+      monthlyRevenue: Number(o.b2bMonthlyRevenue),
+      monthlyCosts: Number(o.b2bMonthlyCosts),
+      monthlyZusTotal: Number(o.b2bMonthlyZusTotal),
+      monthlyHealth: Math.round(Number(health) / 12),
+      monthlyPit: Math.round(Number(pit) / 12),
+      monthlyNet: Number(monthlyNet),
+      effectiveBurdenPct: Number(burdenX10) / 10,
+      healthTier: tier,
+      pit32Crossed: Boolean(pit32)
+    };
+  }
+
+  function runEngine(input, evalDate) {
+    const res = engine.evaluate(input, { evaluationDate: evalDate });
+    if (!res.actionsAllowed || !res.snapshot) {
+      throw new Error(`Calculation rejected (${res.errorField}: ${res.reason})`);
+    }
+    return res.snapshot;
+  }
+
+  function computeUop(rawState, params) {
+    const state = normalizeState(rawState);
+    const year = params && params.year === 2025 ? 2025 : state.taxYear;
+    const snap = runEngine(toEngineInput(state), evalDateForYear(year));
+    return mapUop(snap.outputs, state);
+  }
+
+  function computeB2bForForm(form, ryczaltRate, monthlyInvoiceGr, rawState, params) {
+    const state = normalizeState(rawState);
+    const year = params && params.year === 2025 ? 2025 : state.taxYear;
+    const effForm = ['ryczalt', 'liniowy', 'skala'].includes(form) ? form : state.b2bForm;
+    const effRate = RYCZALT_RATES.includes(Number(ryczaltRate)) ? Number(ryczaltRate) : state.ryczaltRate;
+    const snap = runEngine(
+      toEngineInput(state, monthlyInvoiceGr, 'sameAmount', effForm, effRate),
+      evalDateForYear(year)
+    );
+    return mapB2bSelected(snap.outputs, effForm, effRate);
+  }
+
   function computeComparison(rawState) {
     const state = normalizeState(rawState);
     const params = YEAR_PARAMS[state.taxYear];
-    const uop = computeUop(state, params);
-    const b2bMonthlyInvoiceGr = state.compareMode === 'employerCost'
-      ? uop.monthlyEmployerCost
-      : state.monthlyGrossGr;
-
-    const b2b = computeB2bForForm(state.b2bForm, state.ryczaltRate, b2bMonthlyInvoiceGr, state, params);
+    const snap = runEngine(toEngineInput(state), evalDateForYear(state.taxYear));
+    const o = snap.outputs;
+    const uop = mapUop(o, state);
+    const b2b = mapB2bSelected(o, state.b2bForm, state.ryczaltRate);
     const matrix = [
-      { id: 'ryczalt', labelKey: 'formRyczaltShort', rate: state.ryczaltRate, result: computeB2bForForm('ryczalt', state.ryczaltRate, b2bMonthlyInvoiceGr, state, params) },
-      { id: 'liniowy', labelKey: 'formLiniowyShort', rate: 19, result: computeB2bForForm('liniowy', 19, b2bMonthlyInvoiceGr, state, params) },
-      { id: 'skala', labelKey: 'formSkalaShort', rate: null, result: computeB2bForForm('skala', 12, b2bMonthlyInvoiceGr, state, params) }
+      {
+        id: 'ryczalt',
+        labelKey: 'formRyczaltShort',
+        rate: state.ryczaltRate,
+        result: mapB2bMatrixItem(o, 'ryczalt', state.ryczaltRate, o.rycAnnualHealth, o.rycAnnualPit, o.rycAnnualNet, o.rycMonthlyNet, o.rycBurdenPctX10, String(o.rycHealthTier), false)
+      },
+      {
+        id: 'liniowy',
+        labelKey: 'formLiniowyShort',
+        rate: 19,
+        result: mapB2bMatrixItem(o, 'liniowy', 19, o.linAnnualHealth, o.linAnnualPit, o.linAnnualNet, o.linMonthlyNet, o.linBurdenPctX10, null, false)
+      },
+      {
+        id: 'skala',
+        labelKey: 'formSkalaShort',
+        rate: null,
+        result: mapB2bMatrixItem(o, 'skala', 12, o.skaAnnualHealth, o.skaAnnualPit, o.skaAnnualNet, o.skaMonthlyNet, o.skaBurdenPctX10, null, o.skaPit32Crossed)
+      }
     ];
-
-    const annualDiffGr = b2b.annualNet - uop.annualNet;
-    const monthlyDiffGr = b2b.monthlyNet - uop.monthlyNet;
-    const winner = annualDiffGr > 0 ? 'b2b' : annualDiffGr < 0 ? 'uop' : 'tie';
 
     return {
       state,
@@ -448,14 +362,18 @@
       uop,
       b2b,
       matrix,
-      annualDiffGr,
-      monthlyDiffGr,
-      winner
+      b2bCompare: o.b2bCompare,
+      ruleSetId: snap.ruleSetId,
+      engineVersion: snap.engineVersion,
+      annualDiffGr: Number(o.annualDiffGr),
+      monthlyDiffGr: Number(o.monthlyDiffGr),
+      winner: String(o.winner)
     };
   }
 
   /**
-   * Encodes comparison parameters into a compact URL hash fragment (privacy-safe, zero PII).
+   * Encodes explicitly allowlisted anonymous scenario parameters into the URL #fragment.
+   * Zero PII and never sent to any server (matches descriptor.privacy.share = "allowlist").
    */
   function encodeShareHash(state) {
     const s = normalizeState(state);
@@ -498,7 +416,10 @@
     });
   }
 
-  return {
+  return Object.freeze({
+    ENGINE_VERSION: CK.ENGINE_VERSION,
+    STORAGE_KEY,
+    SCHEMA_VERSION,
     LAW_META,
     YEAR_PARAMS,
     PIT_CONSTANTS,
@@ -508,10 +429,12 @@
     formatPln,
     formatInputPln,
     normalizeState,
+    migrateState,
+    evaluateRaw: (inputs, options) => engine.evaluate(inputs, options),
     computeUop,
     computeB2bForForm,
     computeComparison,
     encodeShareHash,
     decodeShareHash
-  };
+  });
 });

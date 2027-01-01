@@ -4,9 +4,9 @@
   const calc = window.PlTaxCalc;
   const el = id => document.getElementById(id);
 
-  const STORAGE_KEY = 'pl-uop-vs-b2b.state.v1';
+  const STORAGE_KEY = calc.STORAGE_KEY;
   const LANG_KEY = 'pl-uop-vs-b2b.language';
-  const SCHEMA_VERSION = 1;
+  const SCHEMA_VERSION = calc.SCHEMA_VERSION;
 
   const language = el('language');
   const dialog = document.querySelector('dialog');
@@ -65,8 +65,9 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          return calc.normalizeState(parsed);
+        const migrated = calc.migrateState ? calc.migrateState(parsed) : parsed;
+        if (migrated && typeof migrated === 'object') {
+          return calc.normalizeState(migrated);
         }
       }
     } catch {}
@@ -201,7 +202,7 @@
     el('amountLabel').textContent = t[state.compareMode === 'employerCost' ? 'amountLabelEmployer' : 'amountLabelSame'];
 
     const absMonthDiff = calc.formatPln(Math.abs(res.monthlyDiffGr), lang);
-    const signedYearDiff = formatSignedPln(res.annualDiffGr, lang);
+    const signedYearDiff = formatSignedPln(Math.abs(res.annualDiffGr), lang);
     let headline = t.verdictTie;
     if (res.winner === 'b2b') {
       headline = t.verdictB2bWins.replace('{diff}', absMonthDiff);
@@ -463,20 +464,48 @@
     return !(active && (active.tagName === 'INPUT' || active.tagName === 'SELECT'));
   };
 
+  // Help dialog "Share this app" button (safe clipboard fallback without native prompt)
+  const helpShareBtn = el('helpShareApp');
+  if (helpShareBtn && !helpShareBtn.dataset.boundShareApp) {
+    helpShareBtn.dataset.boundShareApp = '1';
+    helpShareBtn.addEventListener('click', async () => {
+      const t = getStrings();
+      const u = (location.protocol === 'http:' || location.protocol === 'https:')
+        ? (location.origin + location.pathname)
+        : location.href;
+      const title = document.title || '';
+      if (typeof navigator.share === 'function') {
+        try {
+          await navigator.share({ title, url: u });
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+      }
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(u);
+          showToast(t.shareCopied);
+          return;
+        } catch {}
+      }
+      try {
+        const area = document.createElement('textarea');
+        area.value = u;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.append(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        showToast(ok ? t.shareCopied : t.shareFailed);
+      } catch {
+        showToast(t.shareFailed);
+      }
+    });
+  }
+
   syncControlsFromState(true);
   translate();
-})();
-
-;(() => {
-  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
-  if (!b || b.dataset.boundShareApp) return;
-  b.dataset.boundShareApp = '1';
-  b.addEventListener('click', async () => {
-    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
-    const title = document.title || '';
-    try {
-      if (navigator.share) { await navigator.share({ title, url: u }); return; }
-    } catch (e) { if (e && e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
-  });
 })();

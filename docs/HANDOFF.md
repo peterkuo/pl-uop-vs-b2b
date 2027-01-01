@@ -67,3 +67,32 @@ node tools/preview.mjs
 - **正式網址**：https://peterkuo.github.io/pl-uop-vs-b2b/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs pl-uop-vs-b2b --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## v003 A 軌 `calculator-kit` 同位取代與驗證紀錄（2027-01-01）
+
+- **版號與歷史延續**：整合遠端 `origin/main`（`dfa57f8` `#helpShareApp` 與 `a173aee` `v002` / `history/v001.html`），並保留本地 `0451dc7`（`docs/LAW-SPEC.md` R0 雙核通過）與既有未提交增量 `PL-UOP-VS-B2B-P2-001`（`app.js` 勝負副標同號修正：`UoP brings +1,599.49 zł / mo` ↔ `+19,193.88 zł / yr`）。依 `publishing.md` 正常進版為 **`v003`**。
+- **單一確定性核心換代**：
+  - 依 `docs/LAW-SPEC.md`（不從舊引擎反推）撰寫 `tools/calculator-kit/descriptor.json`（477 節點、64 輸出、DAG 深度 ≤ 32、覆蓋 2025/2026 雙年度 `ruleSets`、12 個月 UoP 逐月模擬 + 30× ZUS 上限 + PIT-0 + 50% KUP + B2B 三稅制矩陣 + `compare.cost`）。
+  - 獨立撰寫法定算式參考 `tools/oracles/index.json`（8 組 `sourceRefs`＋完整推導 Oracle，含 `amount` / `field` / `boundary` / `comparison` R230 探針）。
+  - 由 `regional-calc.mjs --upgrade pl-uop-vs-b2b` 編譯產出 `calc-kit.js`、`calc-descriptor.js`、`tools/calculator-kit/calculator-kit.lock.json`、`tools/calculator-kit/runtime/*`、`tools/batch-profile.json`、`tools/batch-probes.mjs`。
+  - `calc.js` 改為零重複公式的薄 UMD 轉接層（直接由 `CalculatorKit.createCalculatorEngine(CalculatorDescriptor)` 驅動，保留完整公開 API、匿名 `#fragment` 分享、`Date.UTC()` `isLawReviewDue()`）。
+  - `index.html`、`sw.js`、`offline.html` 納入 `calc-kit.js` 與 `calc-descriptor.js`；保留 `manifest.webmanifest` `scope: "./"` / `start_url: "./"`（不變更安裝識別）。
+  - `privacy.share` 宣告為 `"allowlist"`（僅列出 12 項非 PII 匿名試算參數，零伺服器上傳，符合 R053 與 `stability-lint` `privacy-share-leak`）。
+  - 順手修正兩項合規底線：`style.css` `@media print` 補回獨立 `[hidden] { display: none !important; }`（R202）；`app.js` `#helpShareApp` 移除 `dfa57f8` 帶入之 `window.prompt()`，改用隱形 `textarea` `execCommand('copy')` + toast 提示（R099/R143），並補 `.help-share-app` `min-height: 44px` 樣式。
+- **Parity Matrix（零功能閹割）**：
+  - 雙年度 `2025`/`2026`、`sameAmount`/`employerCost`、B2B 三稅制矩陣（Ryczałt 8.5–17%、Liniowy 19%、Skala 12%/32% + 4% 團結稅）、Duży/Preferencyjny/Ulga na start、自願 chorobowe、PPK、PIT-0、50% KUP、無薪休假、A4 列印、雙語 `[en, pl]`、`#helpShareApp`、`#shareBtn`、`#lawWarning`、離線 `offline.html` 均為 `preserved`；`PL-UOP-VS-B2B-P2-001` 同號與 `HALF_UP` 負半捨入對稱性為 `corrected`；`#helpShareApp` 移除 `window.prompt` 為 `improved`。
+- **儲存鍵與回退演練**：維持既有 `pl-uop-vs-b2b.state.v1` 儲存鍵（`schemaVersion: 1 → 2` 冪等無損遷移），已通過「`v1` 寫入 → `v2` 讀取與修改 → 回退舊版 `v1` `normalizeState` 零遺失 → 再升 `v2`」演練。
+- **驗收結果（全綠）**：
+  - `check-law-spec.mjs pl-uop-vs-b2b --require-r0-verified`：PASS（`R0-VERIFIED`）
+  - 三方對拍（舊引擎 × 新引擎 × 獨立 BigInt 法定參考）：**1,300 組**（原始引擎）＋ **1,200 組**（已安裝 `calc.js` 轉接層）零未決差異；僅在極端負淨額且餘數恰為 `-0.5` grosz 時出現 1–4 例 JS `Math.round(-0.5)` 不對稱與 `calculator-kit` 對稱 `HALF_UP` 的 0.01 zł 差異（新版更精確）。
+  - 突變測試：6/6 殺死（跨年上限誤用、最低健保誤用、意外險費率漂移、零薪保護移除、Ryczałt 級距誤設）。
+  - `node --test tools/verify.mjs`：**22/22 PASS**（含新增遷移／回退與 `b2bCompare` 測試）。
+  - `verify-calc-app.mjs pl-uop-vs-b2b --require-law-spec --smoke`：**PASS**（6.0s；8 Oracles、6 R230 probes、`stability-lint --strict`: **0 error / 0 warn**、`stability-smoke`: **8/8 gates**）。
+  - 無頭 Edge CDP 雙端截圖自評（評審團 2.1）：**94 / 100**（**0 P0 / 0 P1**；桌機 `1280×800` `<header>` 44px、雙表格零橫捲、`UoP` 勝出副標 `+` 同號；手機 `390×844` `scrollWidth === 390`、結果頁自動隱藏 `#mobileStickyBar`；`#helpShareApp` 高 44px；離線 `file://offline.html` `v003` 零錯誤）。
+- **待辦備註**：`docs/LAW-SPEC.md` 內 `reviewDue` 記載為 `2027-01-15`，而既有 `calc.js` 與 `tools/verify.mjs` 鎖定 `2027-01-01`（依 R274 換代不自動順延覆核日，維持 `2027-01-01`；2027 年新法規年度覆核時再獨立更新）。
+
+## 發布與佇列狀態（v003）
+
+- **GitHub 儲存庫**：https://github.com/peterkuo/pl-uop-vs-b2b（Public，`main`）
+- **正式網址**：https://peterkuo.github.io/pl-uop-vs-b2b/
+- **本次發布**：將完成 `v003` 提交推送並透過 `publish-app.mjs pl-uop-vs-b2b --sync --queue` 投遞 `directory-queue`。
